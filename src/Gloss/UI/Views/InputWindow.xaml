@@ -18,6 +18,10 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
     <Border x:Name="RootGrid" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource LineBrush}"
             BorderThickness="1" CornerRadius="16" MouseLeftButtonDown="Header_MouseLeftButtonDown">
         <Grid ui:RoundedClip.Radius="15">
@@ -33,8 +37,38 @@
                         <TextBlock Text="{Binding [Input_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource WindowTitleText}"
                                    VerticalAlignment="Center" />
                         <Border Width="1" Height="14" Background="{DynamicResource LineBrush}" Margin="12,0" VerticalAlignment="Center" />
-                        <TextBlock Text="{Binding LanguageLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
-                                   VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Bilingual}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <ComboBox Width="136" Height="30"
+                                      ItemsSource="{Binding Languages}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding Bilingual, Converter={StaticResource BoolToVis}}">
+                            <ComboBox Width="122" Height="30"
+                                      ItemsSource="{Binding Languages}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding LanguageA, Mode=TwoWay}" />
+                            <TextBlock Text="⇄" FontSize="13" Margin="6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ComboBox Width="122" Height="30"
+                                      ItemsSource="{Binding Languages}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Value"
+                                      SelectedValue="{Binding LanguageB, Mode=TwoWay}" />
+                        </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Close_Click">
                         <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />

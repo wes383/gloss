@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Gloss.Translation;
 
@@ -15,17 +16,26 @@ public sealed class OptionItem
 
 public partial class InputViewModel : ObservableObject
 {
-    private string _targetLanguage = "zh-CN";
+    public ObservableCollection<OptionItem> Languages { get; } = new();
 
     [ObservableProperty]
     private string _text = "";
 
     [ObservableProperty]
-    private string _languageLabel = "简体中文";
+    private bool _bilingual;
+
+    [ObservableProperty]
+    private string _selectedLanguage = "zh-CN";
+
+    [ObservableProperty]
+    private string _languageA = "zh-CN";
+
+    [ObservableProperty]
+    private string _languageB = "en";
 
     public bool CanTranslate => !string.IsNullOrWhiteSpace(Text);
 
-    public event Action<string, string>? Submitted;
+    public event Action<string, string, string?, string?>? Submitted;
 
     partial void OnTextChanged(string value)
     {
@@ -35,17 +45,16 @@ public partial class InputViewModel : ObservableObject
     public void Reset(string defaultLanguage, bool bilingual, string languageA, string languageB)
     {
         Text = "";
-        if (bilingual)
+        Languages.Clear();
+        foreach (var language in PromptBuilder.Languages)
         {
-            var a = PromptBuilder.GetLanguageName(languageA);
-            var b = PromptBuilder.GetLanguageName(languageB);
-            _targetLanguage = PromptBuilder.AutoBilingual;
-            LanguageLabel = $"{a} ⇄ {b}";
-            return;
+            Languages.Add(new OptionItem { Value = language.Value, Label = language.Label });
         }
 
-        _targetLanguage = string.IsNullOrWhiteSpace(defaultLanguage) ? "zh-CN" : defaultLanguage;
-        LanguageLabel = PromptBuilder.GetLanguageName(_targetLanguage);
+        Bilingual = bilingual;
+        SelectedLanguage = string.IsNullOrWhiteSpace(defaultLanguage) ? "zh-CN" : defaultLanguage;
+        LanguageA = string.IsNullOrWhiteSpace(languageA) ? "zh-CN" : languageA;
+        LanguageB = string.IsNullOrWhiteSpace(languageB) ? "en" : languageB;
     }
 
     public void Submit()
@@ -61,6 +70,12 @@ public partial class InputViewModel : ObservableObject
             return;
         }
 
-        Submitted?.Invoke(text, _targetLanguage);
+        if (Bilingual)
+        {
+            Submitted?.Invoke(text, PromptBuilder.AutoBilingual, LanguageA, LanguageB);
+            return;
+        }
+
+        Submitted?.Invoke(text, SelectedLanguage, null, null);
     }
 }

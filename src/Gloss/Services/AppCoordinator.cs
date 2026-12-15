@@ -211,9 +211,9 @@ public sealed class AppCoordinator : IDisposable
         _inputWindow = new InputWindow(_inputViewModel);
     }
 
-    private void OnInputSubmitted(string text, string targetLanguage)
+    private void OnInputSubmitted(string text, string targetLanguage, string? languageA, string? languageB)
     {
-        _ = TranslateAndShowAsync(text, targetLanguage);
+        _ = TranslateAndShowAsync(text, targetLanguage, languageA, languageB);
     }
 
     private void EnsureResultWindow()
@@ -244,7 +244,7 @@ public sealed class AppCoordinator : IDisposable
         };
     }
 
-    private Task TranslateAndShowAsync(string rawText, string targetLanguage)
+    private Task TranslateAndShowAsync(string rawText, string targetLanguage, string? languageA = null, string? languageB = null)
     {
         if (!_config.IsConfigured)
         {
@@ -258,10 +258,17 @@ public sealed class AppCoordinator : IDisposable
             return Task.CompletedTask;
         }
 
-        targetLanguage = PromptBuilder.ResolveTargetLanguage(
-            text, targetLanguage, _config.BilingualLanguageA, _config.BilingualLanguageB);
+        var config = _config;
+        if (_config.BilingualEnabled && !string.IsNullOrWhiteSpace(languageA) && !string.IsNullOrWhiteSpace(languageB))
+        {
+            config = _config.Clone();
+            config.BilingualLanguageA = languageA;
+            config.BilingualLanguageB = languageB;
+        }
 
-        var maxLength = Math.Max(100, _config.MaxTextLength);
+        targetLanguage = PromptBuilder.ResolveTargetLanguage(text, targetLanguage, config.BilingualLanguageA, config.BilingualLanguageB);
+
+        var maxLength = Math.Max(100, config.MaxTextLength);
         var truncated = false;
         if (text.Length > maxLength)
         {
@@ -270,10 +277,10 @@ public sealed class AppCoordinator : IDisposable
         }
 
         EnsureResultWindow();
-        var provider = new OpenAiCompatibleProvider(_http, _config);
+        var provider = new OpenAiCompatibleProvider(_http, config);
         _resultViewModel!.Setup(text, targetLanguage, provider, truncated);
         _resultWindow!.ShowResult();
-        _ = _resultViewModel.RunAsync(targetLanguage, provider, _config, _cache);
+        _ = _resultViewModel.RunAsync(targetLanguage, provider, config, _cache);
         return Task.CompletedTask;
     }
 }
