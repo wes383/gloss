@@ -31,8 +31,3 @@ dotnet run --project src/Gloss
 4. Right-click the tray icon to open the input window, settings, or exit.
 
 Settings changes apply immediately.
-
-## Data
-
-- Config: `%APPDATA%\Gloss\config.json`
-- Cache and logs: `%LOCALAPPDATA%\Gloss\`
