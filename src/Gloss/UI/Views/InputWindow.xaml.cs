@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Gloss.Config;
 using Gloss.Services;
 using Gloss.UI.ViewModels;
 
@@ -42,9 +43,9 @@ public partial class InputWindow : Window
         };
     }
 
-    public void ShowInput(string defaultLanguage)
+    public void ShowInput(AppConfig config)
     {
-        _viewModel.Reset(defaultLanguage);
+        _viewModel.Reset(config.TargetLanguage, config.BilingualEnabled, config.BilingualLanguageA, config.BilingualLanguageB);
         _wasActive = false;
         _motionVersion++;
 

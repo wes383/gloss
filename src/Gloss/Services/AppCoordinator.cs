@@ -83,7 +83,7 @@ public sealed class AppCoordinator : IDisposable
         }
 
         EnsureInputWindow();
-        _inputWindow!.ShowInput(_config.TargetLanguage);
+        _inputWindow!.ShowInput(_config);
     }
 
     public void ShowSettings()
@@ -257,7 +257,8 @@ public sealed class AppCoordinator : IDisposable
             return Task.CompletedTask;
         }
 
-        targetLanguage = PromptBuilder.ResolveTargetLanguage(text, targetLanguage);
+        targetLanguage = PromptBuilder.ResolveTargetLanguage(
+            text, targetLanguage, _config.BilingualLanguageA, _config.BilingualLanguageB);
 
         var maxLength = Math.Max(100, _config.MaxTextLength);
         var truncated = false;

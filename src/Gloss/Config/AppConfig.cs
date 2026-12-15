@@ -27,6 +27,11 @@ public sealed class AppConfig
     public string ApiKey { get; set; } = "";
 
     public string TargetLanguage { get; set; } = "zh-CN";
+
+    /// <summary>When true, translates between BilingualLanguageA and BilingualLanguageB based on the detected source.</summary>
+    public bool BilingualEnabled { get; set; } = false;
+    public string BilingualLanguageA { get; set; } = "zh-CN";
+    public string BilingualLanguageB { get; set; } = "en";
     public HotkeyConfig Hotkey { get; set; } = new();
     public string PromptTemplate { get; set; } = DefaultPromptTemplate;
     public int MaxTextLength { get; set; } = 4000;
@@ -68,6 +73,9 @@ public sealed class AppConfig
             ApiKeyProtected = ApiKeyProtected,
             ApiKey = ApiKey,
             TargetLanguage = TargetLanguage,
+            BilingualEnabled = BilingualEnabled,
+            BilingualLanguageA = BilingualLanguageA,
+            BilingualLanguageB = BilingualLanguageB,
             Hotkey = new HotkeyConfig
             {
                 Modifiers = Hotkey.Modifiers.ToList(),

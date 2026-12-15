@@ -77,6 +77,15 @@ public partial class SettingsViewModel : ObservableObject
     private string _targetLanguage = "zh-CN";
 
     [ObservableProperty]
+    private bool _bilingualEnabled;
+
+    [ObservableProperty]
+    private string _bilingualLanguageA = "zh-CN";
+
+    [ObservableProperty]
+    private string _bilingualLanguageB = "en";
+
+    [ObservableProperty]
     private string _promptTemplate = AppConfig.DefaultPromptTemplate;
 
     [ObservableProperty]
@@ -170,6 +179,12 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnTargetLanguageChanged(string value) => ApplySetting(c => c.TargetLanguage = value);
 
+    partial void OnBilingualEnabledChanged(bool value) => ApplySetting(c => c.BilingualEnabled = value);
+
+    partial void OnBilingualLanguageAChanged(string value) => ApplySetting(c => c.BilingualLanguageA = value);
+
+    partial void OnBilingualLanguageBChanged(string value) => ApplySetting(c => c.BilingualLanguageB = value);
+
     partial void OnCacheEnabledChanged(bool value) => ApplySetting(c => c.CacheEnabled = value);
 
     partial void OnPromptTemplateChanged(string value) => ApplySetting(c =>
@@ -202,6 +217,9 @@ public partial class SettingsViewModel : ObservableObject
             Model = config.Model ?? "";
             ApiKey = config.ApiKey ?? "";
             TargetLanguage = string.IsNullOrWhiteSpace(config.TargetLanguage) ? "zh-CN" : config.TargetLanguage;
+            BilingualEnabled = config.BilingualEnabled;
+            BilingualLanguageA = string.IsNullOrWhiteSpace(config.BilingualLanguageA) ? "zh-CN" : config.BilingualLanguageA;
+            BilingualLanguageB = string.IsNullOrWhiteSpace(config.BilingualLanguageB) ? "en" : config.BilingualLanguageB;
             PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate) ? AppConfig.DefaultPromptTemplate : config.PromptTemplate;
             MaxTextLengthText = config.MaxTextLength.ToString();
             CloseOnDeactivate = config.CloseOnDeactivate;
@@ -326,6 +344,9 @@ public partial class SettingsViewModel : ObservableObject
         config.Model = Model.Trim();
         config.ApiKey = ApiKey.Trim();
         config.TargetLanguage = TargetLanguage;
+        config.BilingualEnabled = BilingualEnabled;
+        config.BilingualLanguageA = BilingualLanguageA;
+        config.BilingualLanguageB = BilingualLanguageB;
         config.PromptTemplate = string.IsNullOrWhiteSpace(PromptTemplate) ? AppConfig.DefaultPromptTemplate : PromptTemplate;
         config.MaxTextLength = maxLength;
         config.CloseOnDeactivate = CloseOnDeactivate;

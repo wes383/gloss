@@ -1,6 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Gloss.Translation;
 
@@ -17,9 +16,7 @@ public sealed class OptionItem
 
 public partial class InputViewModel : ObservableObject
 {
-    public IReadOnlyList<OptionItem> Languages { get; } = PromptBuilder.Languages
-        .Select(l => new OptionItem { Value = l.Value, Label = l.Label })
-        .ToList();
+    public ObservableCollection<OptionItem> Languages { get; } = new();
 
     [ObservableProperty]
     private string _text = "";
@@ -36,10 +33,25 @@ public partial class InputViewModel : ObservableObject
         OnPropertyChanged(nameof(CanTranslate));
     }
 
-    public void Reset(string defaultLanguage)
+    public void Reset(string defaultLanguage, bool bilingual, string languageA, string languageB)
     {
         Text = "";
-        SelectedLanguage = string.IsNullOrWhiteSpace(defaultLanguage) ? "zh-CN" : defaultLanguage;
+        Languages.Clear();
+        if (bilingual)
+        {
+            var a = PromptBuilder.GetLanguageName(languageA);
+            var b = PromptBuilder.GetLanguageName(languageB);
+            Languages.Add(new OptionItem { Value = PromptBuilder.AutoBilingual, Label = $"{a} ⇄ {b}" });
+        }
+
+        foreach (var language in PromptBuilder.Languages)
+        {
+            Languages.Add(new OptionItem { Value = language.Value, Label = language.Label });
+        }
+
+        SelectedLanguage = bilingual
+            ? PromptBuilder.AutoBilingual
+            : string.IsNullOrWhiteSpace(defaultLanguage) ? "zh-CN" : defaultLanguage;
     }
 
     public void Submit()
