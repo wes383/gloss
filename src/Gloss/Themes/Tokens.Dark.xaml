@@ -8,6 +8,7 @@
     <SolidColorBrush x:Key="InputBgBrush" Color="#0C0D0F" />
     <SolidColorBrush x:Key="LineBrush" Color="#222429" />
     <SolidColorBrush x:Key="LineStrongBrush" Color="#2E3138" />
+    <SolidColorBrush x:Key="LineFocusBrush" Color="#3B4049" />
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F7F8F8" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#9CA1AC" />
     <SolidColorBrush x:Key="TextTertiaryBrush" Color="#666B76" />
