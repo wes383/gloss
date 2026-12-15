@@ -172,7 +172,7 @@ public partial class ResultViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowRegenerate));
     }
 
-    public async Task RunAsync(string targetLanguage, ITranslationProvider provider, AppConfig config, TranslationCache cache)
+    public async Task RunAsync(string targetLanguage, ITranslationProvider provider, AppConfig config, TranslationCache cache, bool bypassCache = false)
     {
         if (string.IsNullOrEmpty(_lastText))
         {
@@ -202,7 +202,7 @@ public partial class ResultViewModel : ObservableObject
 
         var systemPrompt = BuildSystemPrompt(config, targetLanguage);
         var key = TranslationCache.BuildKey(config.Model, targetLanguage, systemPrompt, _lastText);
-        if (config.CacheEnabled && cache.TryGet(key, out var cached) && !string.IsNullOrEmpty(cached))
+        if (!bypassCache && config.CacheEnabled && cache.TryGet(key, out var cached) && !string.IsNullOrEmpty(cached))
         {
             TranslatedText = cached;
             IsLoading = false;
@@ -355,7 +355,7 @@ public partial class ResultViewModel : ObservableObject
             return;
         }
 
-        await RunAsync(_lastLanguage, _lastProvider, _lastConfig, _lastCache);
+        await RunAsync(_lastLanguage, _lastProvider, _lastConfig, _lastCache, bypassCache: true);
     }
 
     [RelayCommand]
