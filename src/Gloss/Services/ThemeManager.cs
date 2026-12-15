@@ -71,6 +71,12 @@ public static class ThemeManager
 
     public static void ApplyWindowChrome(Window window)
     {
+        // Layered windows draw their own rounded shell; DWM chrome would add a second frame around it.
+        if (window.AllowsTransparency)
+        {
+            return;
+        }
+
         try
         {
             var hwnd = new WindowInteropHelper(window).Handle;
