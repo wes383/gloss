@@ -101,8 +101,6 @@
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                                BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
                             <Border.Effect>
@@ -161,24 +159,6 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                             <Setter TargetName="Bd" Property="Effect" Value="{x:Null}" />
@@ -208,13 +188,9 @@
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                                BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" />
                         <Border x:Name="HoverBorder" CornerRadius="8" BorderBrush="{DynamicResource LineStrongBrush}"
-                                BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
-                        <Border x:Name="FocusBorder" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}"
                                 BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="HoverVeil" CornerRadius="8" Background="{DynamicResource HoverVeilBrush}"
                                 Opacity="0" IsHitTestVisible="False" />
@@ -271,28 +247,6 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
@@ -320,8 +274,6 @@
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="10" BorderBrush="{DynamicResource FocusRingBrush}"
-                                BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="HoverBg" CornerRadius="7" Background="{DynamicResource HoverVeilBrush}"
                                 Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="PressBg" CornerRadius="7" Background="{DynamicResource PressVeilBrush}"
@@ -374,24 +326,6 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
@@ -420,8 +354,6 @@
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="10" BorderBrush="{DynamicResource FocusRingBrush}"
-                                BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" SnapsToDevicePixels="True" />
                         <Border x:Name="HoverBg" CornerRadius="7" Background="{DynamicResource DangerSoftBrush}"
@@ -475,24 +407,6 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.4" />
                         </Trigger>
@@ -518,8 +432,6 @@
                         <Grid.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
-                        <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                                BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="HoverBg" CornerRadius="8" Background="{DynamicResource HoverVeilBrush}"
                                 Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="PressBg" CornerRadius="8" Background="{DynamicResource PressVeilBrush}"
@@ -568,24 +480,6 @@
                                                          To="1" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
                                         <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
                                                          To="1" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
@@ -900,24 +794,6 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="HoverVeil" Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
