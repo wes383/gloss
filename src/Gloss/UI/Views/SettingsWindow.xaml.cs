@@ -13,6 +13,8 @@ public partial class SettingsWindow : Window
 {
     private readonly SettingsViewModel _viewModel;
     private bool _allowClose;
+    private int _motionVersion;
+    private FrameworkElement? _activePanel;
 
     /// <summary>Returns true when the configuration was applied (including hotkey registration).</summary>
     public Func<AppConfig, bool>? SaveHandler { get; set; }
@@ -28,7 +30,7 @@ public partial class SettingsWindow : Window
             if (!_allowClose)
             {
                 e.Cancel = true;
-                Hide();
+                HideImmediate();
             }
         };
     }
@@ -44,6 +46,12 @@ public partial class SettingsWindow : Window
 
     public void ShowSettings()
     {
+        var animate = !IsVisible;
+        if (animate)
+        {
+            Motion.PrepareEnter(RootGrid);
+        }
+
         ForegroundHelper.CenterOnCursorScreen(this, Width, Height);
         if (!IsVisible)
         {
@@ -53,12 +61,38 @@ public partial class SettingsWindow : Window
         UpdateLayout();
         ForegroundHelper.CenterOnCursorScreen(this, ActualWidth, ActualHeight);
         ForegroundHelper.ForceForeground(this);
+
+        if (animate)
+        {
+            _motionVersion++;
+            Motion.PlayEnter(RootGrid);
+        }
     }
 
     public void ForceClose()
     {
         _allowClose = true;
+        Motion.Reset(RootGrid);
         Close();
+    }
+
+    private void HideImmediate()
+    {
+        _motionVersion++;
+        Motion.Reset(RootGrid);
+        Hide();
+    }
+
+    private void HideAnimated()
+    {
+        var version = ++_motionVersion;
+        Motion.PlayExit(RootGrid, () =>
+        {
+            if (version == _motionVersion)
+            {
+                HideImmediate();
+            }
+        });
     }
 
     private void ShowPanel(string tag)
@@ -68,10 +102,32 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        PanelGeneral.Visibility = tag == "general" ? Visibility.Visible : Visibility.Collapsed;
-        PanelModel.Visibility = tag == "model" ? Visibility.Visible : Visibility.Collapsed;
-        PanelTranslate.Visibility = tag == "translate" ? Visibility.Visible : Visibility.Collapsed;
-        PanelAbout.Visibility = tag == "about" ? Visibility.Visible : Visibility.Collapsed;
+        var target = tag switch
+        {
+            "model" => PanelModel,
+            "translate" => PanelTranslate,
+            "about" => PanelAbout,
+            _ => PanelGeneral,
+        };
+
+        if (ReferenceEquals(_activePanel, target))
+        {
+            if (target.Visibility != Visibility.Visible)
+            {
+                target.Visibility = Visibility.Visible;
+            }
+
+            return;
+        }
+
+        if (_activePanel != null)
+        {
+            _activePanel.Visibility = Visibility.Collapsed;
+        }
+
+        _activePanel = target;
+        target.Visibility = Visibility.Visible;
+        Motion.Reveal(target);
     }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -99,12 +155,12 @@ public partial class SettingsWindow : Window
 
     private void Close_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideAnimated();
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideAnimated();
     }
 
     private async void Test_Click(object sender, RoutedEventArgs e)
@@ -130,7 +186,7 @@ public partial class SettingsWindow : Window
         }
 
         _viewModel.ClearValidationError();
-        Hide();
+        HideAnimated();
     }
 
     private void HotkeyBox_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

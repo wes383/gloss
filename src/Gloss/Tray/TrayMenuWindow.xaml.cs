@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using Gloss.Services;
+using Gloss.UI;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
@@ -20,11 +21,17 @@ public partial class TrayMenuWindow : Window
         _showInput = showInput;
         _showSettings = showSettings;
         _exit = exit;
-        Deactivated += (_, _) => Hide();
+        Deactivated += (_, _) => HideMenu();
     }
 
     public void ShowAtCursor()
     {
+        var animate = !IsVisible;
+        if (animate)
+        {
+            Motion.PrepareEnter(MenuRoot, offsetY: -4, scale: 0.94);
+        }
+
         if (!IsVisible)
         {
             Show();
@@ -33,7 +40,7 @@ public partial class TrayMenuWindow : Window
         UpdateLayout();
 
         var position = Forms.Cursor.Position;
-        var screen = Forms.Screen.FromPoint(position);
+        var screen = Forms.Screen.FromPoint(new Drawing.Point(position.X, position.Y));
         var dpi = VisualTreeHelper.GetDpi(this);
         var work = screen.WorkingArea;
         var workLeft = work.Left / dpi.DpiScaleX;
@@ -41,8 +48,8 @@ public partial class TrayMenuWindow : Window
         var workRight = work.Right / dpi.DpiScaleX;
         var workBottom = work.Bottom / dpi.DpiScaleY;
 
-        var left = position.X / dpi.DpiScaleX - 6;
-        var top = position.Y / dpi.DpiScaleY - 6;
+        var left = position.X / dpi.DpiScaleX - 10;
+        var top = position.Y / dpi.DpiScaleY - 10;
         if (left + ActualWidth > workRight - 4)
         {
             left = workRight - ActualWidth - 4;
@@ -57,11 +64,23 @@ public partial class TrayMenuWindow : Window
         Top = Math.Max(workTop + 4, top);
 
         ForegroundHelper.ForceForeground(this);
+
+        if (animate)
+        {
+            Motion.PlayEnter(MenuRoot, offsetY: -4, scale: 0.94, durationMs: 180);
+        }
     }
 
     public void ForceClose()
     {
+        Motion.Reset(MenuRoot);
         Close();
+    }
+
+    private void HideMenu()
+    {
+        Motion.Reset(MenuRoot);
+        Hide();
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -69,25 +88,25 @@ public partial class TrayMenuWindow : Window
         if (e.Key == Key.Escape)
         {
             e.Handled = true;
-            Hide();
+            HideMenu();
         }
     }
 
     private void Input_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideMenu();
         _showInput();
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideMenu();
         _showSettings();
     }
 
     private void Exit_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideMenu();
         _exit();
     }
 }

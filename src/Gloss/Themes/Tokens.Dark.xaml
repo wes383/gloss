@@ -21,6 +21,23 @@
     <SolidColorBrush x:Key="DangerBrush" Color="#F2555A" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#26F2555A" />
     <SolidColorBrush x:Key="SelectionBrush" Color="#3310B981" />
+
+    <!-- Motion tokens: translucent veils are animated through Opacity so hover/press transitions stay cheap -->
+    <SolidColorBrush x:Key="HoverVeilBrush" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="PressVeilBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="PrimaryHoverVeilBrush" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="PrimaryPressVeilBrush" Color="#26000000" />
+    <SolidColorBrush x:Key="FocusRingBrush" Color="#4D10B981" />
+
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#2BD6A4" Offset="0" />
+        <GradientStop Color="#10B981" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TopHighlightBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#16FFFFFF" Offset="0" />
+        <GradientStop Color="#00FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+
     <RadialGradientBrush x:Key="TopGlowBrush" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.8" RadiusY="0.95">
         <GradientStop Color="#14FFFFFF" Offset="0" />
         <GradientStop Color="#05FFFFFF" Offset="0.55" />

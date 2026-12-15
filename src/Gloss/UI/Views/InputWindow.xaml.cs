@@ -13,6 +13,7 @@ public partial class InputWindow : Window
     private readonly InputViewModel _viewModel;
     private bool _wasActive;
     private bool _allowClose;
+    private int _motionVersion;
 
     public InputWindow(InputViewModel viewModel)
     {
@@ -28,7 +29,7 @@ public partial class InputWindow : Window
             if (_wasActive)
             {
                 _wasActive = false;
-                Hide();
+                HideImmediate();
             }
         };
         Closing += (_, e) =>
@@ -36,7 +37,7 @@ public partial class InputWindow : Window
             if (!_allowClose)
             {
                 e.Cancel = true;
-                Hide();
+                HideImmediate();
             }
         };
     }
@@ -45,9 +46,11 @@ public partial class InputWindow : Window
     {
         _viewModel.Reset(defaultLanguage);
         _wasActive = false;
+        _motionVersion++;
 
         // Pre-position with an estimated height, then refine once layout has real dimensions.
         ForegroundHelper.CenterOnCursorScreen(this, Width, 196);
+        Motion.PrepareEnter(RootGrid);
         if (!IsVisible)
         {
             Show();
@@ -56,6 +59,7 @@ public partial class InputWindow : Window
         UpdateLayout();
         ForegroundHelper.CenterOnCursorScreen(this, ActualWidth, ActualHeight);
         ForegroundHelper.ForceForeground(this);
+        Motion.PlayEnter(RootGrid);
 
         Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
         {
@@ -68,7 +72,27 @@ public partial class InputWindow : Window
     public void ForceClose()
     {
         _allowClose = true;
+        Motion.Reset(RootGrid);
         Close();
+    }
+
+    private void HideImmediate()
+    {
+        _motionVersion++;
+        Motion.Reset(RootGrid);
+        Hide();
+    }
+
+    private void HideAnimated()
+    {
+        var version = ++_motionVersion;
+        Motion.PlayExit(RootGrid, () =>
+        {
+            if (version == _motionVersion)
+            {
+                HideImmediate();
+            }
+        });
     }
 
     private void Submit()
@@ -83,13 +107,13 @@ public partial class InputWindow : Window
 
     private void Translate_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideImmediate();
         Submit();
     }
 
     private void Close_Click(object sender, RoutedEventArgs e)
     {
-        Hide();
+        HideAnimated();
     }
 
     private void InputBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -103,14 +127,14 @@ public partial class InputWindow : Window
         if (e.Key == Key.Escape)
         {
             e.Handled = true;
-            Hide();
+            HideAnimated();
             return;
         }
 
         if (e.Key == Key.Enter && (Keyboard.Modifiers & ModifierKeys.Shift) == 0)
         {
             e.Handled = true;
-            Hide();
+            HideImmediate();
             Submit();
         }
     }

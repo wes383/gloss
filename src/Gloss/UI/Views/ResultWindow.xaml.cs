@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Gloss.Services;
 using Gloss.UI.ViewModels;
@@ -10,9 +11,13 @@ namespace Gloss.UI.Views;
 
 public partial class ResultWindow : Window
 {
+    private const double OriginalExpandedHeight = 180;
+
     private readonly ResultViewModel _viewModel;
     private bool _wasActive;
     private bool _allowClose;
+    private int _motionVersion;
+    private int _originalVersion;
 
     public Func<bool>? CloseOnDeactivateProvider { get; set; }
 
@@ -51,6 +56,12 @@ public partial class ResultWindow : Window
 
     public void ShowResult()
     {
+        var animate = !IsVisible;
+        if (animate)
+        {
+            Motion.PrepareEnter(RootGrid);
+        }
+
         if (!IsVisible)
         {
             Show();
@@ -59,12 +70,38 @@ public partial class ResultWindow : Window
         UpdateLayout();
         ForegroundHelper.PositionNearCursor(this, ActualWidth, ActualHeight);
         ForegroundHelper.ForceForeground(this);
+
+        if (animate)
+        {
+            Motion.PlayEnter(RootGrid);
+        }
     }
 
     public void HideWithCancel()
     {
         _viewModel.Cancel();
         _wasActive = false;
+        HideImmediate();
+    }
+
+    private void HideAnimatedWithCancel()
+    {
+        _viewModel.Cancel();
+        _wasActive = false;
+        var version = ++_motionVersion;
+        Motion.PlayExit(RootGrid, () =>
+        {
+            if (version == _motionVersion)
+            {
+                HideImmediate();
+            }
+        });
+    }
+
+    private void HideImmediate()
+    {
+        _motionVersion++;
+        Motion.Reset(RootGrid);
         Hide();
     }
 
@@ -72,6 +109,7 @@ public partial class ResultWindow : Window
     {
         _allowClose = true;
         _viewModel.Cancel();
+        Motion.Reset(RootGrid);
         Close();
     }
 
@@ -80,12 +118,18 @@ public partial class ResultWindow : Window
         if (e.Key == Key.Escape)
         {
             e.Handled = true;
-            HideWithCancel();
+            HideAnimatedWithCancel();
         }
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(ResultViewModel.IsOriginalExpanded))
+        {
+            AnimateOriginal(_viewModel.IsOriginalExpanded);
+            return;
+        }
+
         if (e.PropertyName != nameof(ResultViewModel.TranslatedText))
         {
             return;
@@ -103,9 +147,57 @@ public partial class ResultWindow : Window
         }
     }
 
+    private void AnimateOriginal(bool expand)
+    {
+        _originalVersion++;
+
+        if (!IsVisible)
+        {
+            SnapOriginal(expand);
+            return;
+        }
+
+        if (expand)
+        {
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+            OriginalPanel.Visibility = Visibility.Visible;
+            OriginalPanel.BeginAnimation(FrameworkElement.MaxHeightProperty,
+                new DoubleAnimation(0, OriginalExpandedHeight, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
+            OriginalPanel.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
+            return;
+        }
+
+        var version = _originalVersion;
+        var current = double.IsNaN(OriginalPanel.ActualHeight) ? 0 : Math.Max(0, OriginalPanel.ActualHeight);
+        var shrink = new DoubleAnimation(current, 0, TimeSpan.FromMilliseconds(150))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseIn },
+        };
+        shrink.Completed += (_, _) =>
+        {
+            if (version == _originalVersion)
+            {
+                SnapOriginal(false);
+            }
+        };
+        OriginalPanel.BeginAnimation(FrameworkElement.MaxHeightProperty, shrink);
+        OriginalPanel.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation(OriginalPanel.Opacity, 0, TimeSpan.FromMilliseconds(130)));
+    }
+
+    private void SnapOriginal(bool expand)
+    {
+        OriginalPanel.BeginAnimation(FrameworkElement.MaxHeightProperty, null);
+        OriginalPanel.BeginAnimation(UIElement.OpacityProperty, null);
+        OriginalPanel.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+        OriginalPanel.MaxHeight = expand ? OriginalExpandedHeight : 0;
+        OriginalPanel.Opacity = expand ? 1 : 0;
+    }
+
     private void Close_Click(object sender, RoutedEventArgs e)
     {
-        HideWithCancel();
+        HideAnimatedWithCancel();
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
