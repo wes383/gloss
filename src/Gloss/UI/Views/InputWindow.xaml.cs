@@ -57,6 +57,7 @@ public partial class InputWindow : Window
 
     public void ShowInput(AppConfig config)
     {
+        _isComposing = false;
         _viewModel.Reset(config.TargetLanguage, config.BilingualEnabled, config.BilingualLanguageA, config.BilingualLanguageB);
         _wasActive = false;
         _motionVersion++;
@@ -154,7 +155,11 @@ public partial class InputWindow : Window
 
     private void OnInputTextChanged()
     {
-        _isComposing = false;
+        if (!string.IsNullOrEmpty(InputBox.Text))
+        {
+            _isComposing = false;
+        }
+
         UpdatePlaceholder();
     }
 
