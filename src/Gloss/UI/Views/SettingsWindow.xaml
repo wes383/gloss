@@ -33,7 +33,12 @@
                     <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
                 </Trigger>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                    <Setter Property="BorderBrush" Value="Transparent" />
+                    <Setter Property="Effect">
+                        <Setter.Value>
+                            <DropShadowEffect Color="#10B981" BlurRadius="12" ShadowDepth="0" Opacity="0.4" />
+                        </Setter.Value>
+                    </Setter>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -48,13 +53,6 @@
             <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
             <Setter Property="Margin" Value="0,3,0,0" />
             <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-
-        <Style x:Key="NavIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="14" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,9,0" />
         </Style>
 
         <Style x:Key="TestStatusText" TargetType="TextBlock">
@@ -105,39 +103,17 @@
                     <!-- Navigation -->
                     <Border Grid.Column="0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,1,0" Padding="12,16,12,12">
                         <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="6,0,0,18">
-                                <Border Width="24" Height="24" CornerRadius="7" Background="{DynamicResource AccentGradientBrush}">
-                                    <TextBlock Text="G" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource OnAccentBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <TextBlock Text="Gloss" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
-                                           VerticalAlignment="Center" Margin="9,0,0,0" />
-                            </StackPanel>
+                            <TextBlock Text="Gloss" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="6,0,0,18" />
 
-                            <RadioButton x:Name="GeneralNav" Style="{StaticResource NavItem}" GroupName="SettingsNav" IsChecked="True" Tag="general" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE713;" Style="{StaticResource NavIcon}" />
-                                    <TextBlock Text="{Binding [Settings_Nav_General], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="model" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE945;" Style="{StaticResource NavIcon}" />
-                                    <TextBlock Text="{Binding [Settings_Nav_Model], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="translate" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE774;" Style="{StaticResource NavIcon}" />
-                                    <TextBlock Text="{Binding [Settings_Nav_Translate], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="about" Checked="Nav_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE946;" Style="{StaticResource NavIcon}" />
-                                    <TextBlock Text="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </RadioButton>
+                            <RadioButton x:Name="GeneralNav" Style="{StaticResource NavItem}" GroupName="SettingsNav" IsChecked="True" Tag="general" Checked="Nav_Checked"
+                                         Content="{Binding [Settings_Nav_General], Source={x:Static loc:Loc.Instance}}" />
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="model" Checked="Nav_Checked"
+                                         Content="{Binding [Settings_Nav_Model], Source={x:Static loc:Loc.Instance}}" />
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="translate" Checked="Nav_Checked"
+                                         Content="{Binding [Settings_Nav_Translate], Source={x:Static loc:Loc.Instance}}" />
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="about" Checked="Nav_Checked"
+                                         Content="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" />
                         </StackPanel>
                     </Border>
 

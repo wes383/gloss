@@ -602,8 +602,8 @@
     <!-- ============ TextBox ============ -->
     <ControlTemplate x:Key="LinearTextBoxTemplate" TargetType="{x:Type TextBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
+            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
+                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
                 <Grid>
@@ -615,39 +615,19 @@
                                Visibility="Collapsed" TextTrimming="CharacterEllipsis" />
                 </Grid>
             </Border>
-            <Border x:Name="HoverBorder" CornerRadius="8" BorderBrush="{DynamicResource LineStrongBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
-            <Border x:Name="FocusBorder" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="Text" Value="">
                 <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -656,8 +636,6 @@
                 <Trigger.ExitActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -712,43 +690,23 @@
     <!-- ============ PasswordBox ============ -->
     <ControlTemplate x:Key="LinearPasswordBoxTemplate" TargetType="{x:Type PasswordBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
+            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
+                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
                 <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                               HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
             </Border>
-            <Border x:Name="HoverBorder" CornerRadius="8" BorderBrush="{DynamicResource LineStrongBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
-            <Border x:Name="FocusBorder" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -757,8 +715,6 @@
                 <Trigger.ExitActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -832,8 +788,8 @@
 
     <ControlTemplate x:Key="LinearComboBoxTemplate" TargetType="{x:Type ComboBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-3" CornerRadius="11" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="2" Opacity="0" IsHitTestVisible="False" />
+            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
+                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" />
             <ToggleButton Focusable="False" ClickMode="Press"
@@ -844,10 +800,6 @@
                     </ControlTemplate>
                 </ToggleButton.Template>
             </ToggleButton>
-            <Border x:Name="HoverBorder" CornerRadius="8" BorderBrush="{DynamicResource LineStrongBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
-            <Border x:Name="FocusBorder" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}"
-                    BorderThickness="1" Opacity="0" IsHitTestVisible="False" />
             <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
                               Content="{TemplateBinding SelectionBoxItem}"
                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
@@ -882,29 +834,13 @@
                 <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.15" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="HoverBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.2" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
                 <Trigger.EnterActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.14" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -913,8 +849,6 @@
                 <Trigger.ExitActions>
                     <BeginStoryboard>
                         <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="FocusBorder" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.22" EasingFunction="{StaticResource EaseOut}" />
                             <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
                                              To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
                         </Storyboard>
@@ -1065,13 +999,7 @@
                     <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
                         <Border x:Name="SelectedBg" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}" Opacity="0" />
                         <Border x:Name="HoverVeil" CornerRadius="8" Background="{DynamicResource HoverVeilBrush}" Opacity="0" />
-                        <Border x:Name="Indicator" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource AccentBrush}"
-                                HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5">
-                            <Border.RenderTransform>
-                                <ScaleTransform ScaleY="0.4" />
-                            </Border.RenderTransform>
-                        </Border>
-                        <ContentPresenter Margin="13,0,10,0" VerticalAlignment="Center" />
+                        <ContentPresenter Margin="11,0,10,0" VerticalAlignment="Center" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -1100,10 +1028,6 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="SelectedBg" Storyboard.TargetProperty="Opacity"
                                                          To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -1112,10 +1036,6 @@
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="SelectedBg" Storyboard.TargetProperty="Opacity"
                                                          To="0" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.12" EasingFunction="{StaticResource EaseOut}" />
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="0.4" Duration="0:0:0.16" EasingFunction="{StaticResource EaseOut}" />
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
