@@ -1,0 +1,86 @@
+<Window x:Class="SelectTranslate.UI.Views.InputWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:SelectTranslate.Localization"
+        Title="SelectTranslate"
+        Width="480"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ShowActivated="True"
+        WindowStartupLocation="Manual"
+        AllowsTransparency="False"
+        Background="{DynamicResource AppBgBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{DynamicResource AppBgBrush}" Padding="18,14,18,14">
+        <StackPanel>
+            <!-- Header -->
+            <Grid MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding [Input_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                    <TextBlock Text="·" Margin="8,0" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                    <ComboBox Width="132" Height="28"
+                              ItemsSource="{Binding Languages}"
+                              DisplayMemberPath="Label"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Close_Click"
+                        ToolTip="{Binding [Common_CloseEsc], Source={x:Static loc:Loc.Instance}}">
+                    <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
+                </Button>
+            </Grid>
+
+            <!-- Input area -->
+            <Grid Margin="0,12,0,0">
+                <TextBox x:Name="InputBox"
+                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="96"
+                         MaxHeight="160"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled"
+                         VerticalContentAlignment="Top"
+                         PreviewKeyDown="InputBox_PreviewKeyDown" />
+                <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}}"
+                           Foreground="{DynamicResource TextTertiaryBrush}" FontSize="13" Margin="11,9,0,0" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+
+            <!-- Footer -->
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding [Input_Hint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Content="{Binding [Common_Translate], Source={x:Static loc:Loc.Instance}}"
+                        Style="{StaticResource PrimaryButton}" MinWidth="72" IsEnabled="{Binding CanTranslate}" Click="Translate_Click" />
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
