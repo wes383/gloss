@@ -259,8 +259,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Validation_BaseUrlInvalid"] = "Invalid BaseUrl: it must start with http:// or https://.",
         ["Validation_ModelRequired"] = "Model name is required.",
         ["Validation_ApiKeyRequired"] = "An API key is required for OpenAI-compatible services.",
-        ["Validation_PromptPlaceholderSingle"] = "单语模式下，提示词只能使用 {targetLanguage} 占位符。",
-        ["Validation_PromptPlaceholderBilingual"] = "双语互转模式下，提示词只能使用 {languageA} 和 {languageB} 占位符。",
         ["Validation_PromptPlaceholderSingle"] = "Single-target mode only allows the {targetLanguage} placeholder.",
         ["Validation_PromptPlaceholderBilingual"] = "Bilingual mode only allows the {languageA} and {languageB} placeholders.",
         ["Validation_MaxLengthInvalid"] = "Maximum text length must be an integer between 100 and 50000.",
