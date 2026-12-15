@@ -186,6 +186,10 @@ public partial class SettingsViewModel : ObservableObject
     {
         ApplySetting(c => c.BilingualEnabled = value);
         OnPropertyChanged(nameof(ActivePromptTemplate));
+        if (!_loading && PromptBuilder.IsTemplateValid(value ? BilingualPromptTemplate : PromptTemplate, value, out _))
+        {
+            ClearValidationError();
+        }
     }
 
     partial void OnBilingualLanguageAChanged(string value) => ApplySetting(c => c.BilingualLanguageA = value);
