@@ -29,7 +29,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type Button}">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" SnapsToDevicePixels="True">
                             <ContentPresenter VerticalAlignment="Center" Margin="{TemplateBinding Padding}" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -50,14 +50,14 @@
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Width" Value="22" />
+            <Setter Property="Width" Value="24" />
         </Style>
     </Window.Resources>
 
-    <Border Margin="12" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1" CornerRadius="10" Padding="5" MinWidth="172">
+    <Border Margin="14" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}"
+            BorderThickness="1" CornerRadius="12" Padding="6" MinWidth="184">
         <Border.Effect>
-            <DropShadowEffect BlurRadius="20" ShadowDepth="5" Opacity="0.4" Color="#000000" />
+            <DropShadowEffect BlurRadius="26" ShadowDepth="8" Opacity="0.45" Color="#000000" />
         </Border.Effect>
         <StackPanel>
             <Button Style="{StaticResource TrayMenuItem}" Click="Input_Click">

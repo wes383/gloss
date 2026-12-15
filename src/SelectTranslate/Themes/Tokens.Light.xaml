@@ -2,24 +2,28 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Linear-style light tokens -->
     <SolidColorBrush x:Key="AppBgBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#F9FAFB" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FAFAFB" />
     <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F2F3F5" />
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F3F4F6" />
     <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="LineBrush" Color="#E6E7EB" />
-    <SolidColorBrush x:Key="LineStrongBrush" Color="#D5D7DD" />
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F1011" />
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5C5F66" />
-    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8F98" />
-    <SolidColorBrush x:Key="AccentBrush" Color="#5E6AD2" />
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#4F5AB8" />
-    <SolidColorBrush x:Key="AccentPressedBrush" Color="#414B9E" />
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F5E6AD2" />
-    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="SuccessBrush" Color="#2F9E44" />
+    <SolidColorBrush x:Key="LineBrush" Color="#E7E8EC" />
+    <SolidColorBrush x:Key="LineStrongBrush" Color="#D4D7DE" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0B0C0E" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5B606B" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8F99" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#10B981" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#0EA372" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#0B8A61" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F10B981" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#04130D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#16A34A" />
     <SolidColorBrush x:Key="WarningBrush" Color="#D97706" />
-    <SolidColorBrush x:Key="DangerBrush" Color="#D93A3F" />
-    <SolidColorBrush x:Key="DangerSoftBrush" Color="#1FD93A3F" />
-    <SolidColorBrush x:Key="SelectionBrush" Color="#405E6AD2" />
-    <Color x:Key="SelectionColor">#405E6AD2</Color>
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC3D43" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#1FDC3D43" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#3310B981" />
+    <RadialGradientBrush x:Key="TopGlowBrush" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.8" RadiusY="0.95">
+        <GradientStop Color="#1210B981" Offset="0" />
+        <GradientStop Color="#0610B981" Offset="0.55" />
+        <GradientStop Color="#0010B981" Offset="1" />
+    </RadialGradientBrush>
 </ResourceDictionary>

@@ -37,6 +37,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Input_Title"] = "翻译",
         ["Input_Placeholder"] = "输入要翻译的文字…",
         ["Input_Hint"] = "Enter 翻译 · Shift+Enter 换行 · Esc 关闭",
+        ["Input_HintTranslate"] = "翻译",
+        ["Input_HintNewline"] = "换行",
+        ["Input_HintClose"] = "关闭",
 
         ["Result_ToggleOriginal_Show"] = "原文",
         ["Result_ToggleOriginal_Hide"] = "收起原文",
@@ -164,6 +167,9 @@ public sealed class Loc : INotifyPropertyChanged
         ["Input_Title"] = "Translate",
         ["Input_Placeholder"] = "Type or paste text to translate…",
         ["Input_Hint"] = "Enter to translate · Shift+Enter for newline · Esc to close",
+        ["Input_HintTranslate"] = "translate",
+        ["Input_HintNewline"] = "newline",
+        ["Input_HintClose"] = "close",
 
         ["Result_ToggleOriginal_Show"] = "Source",
         ["Result_ToggleOriginal_Hide"] = "Hide source",

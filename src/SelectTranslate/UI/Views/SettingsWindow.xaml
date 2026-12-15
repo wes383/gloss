@@ -22,9 +22,9 @@
             <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Height" Value="32" />
-            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="11,0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="True" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -63,273 +63,315 @@
                 </DataTrigger>
             </Style.Triggers>
         </Style>
+
+        <Style x:Key="NavIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,9,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+        </Style>
     </Window.Resources>
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
 
-    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{DynamicResource AppBgBrush}">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="46" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="58" />
-            </Grid.RowDefinitions>
+    <Grid Background="{DynamicResource AppBgBrush}">
+        <Border Height="140" VerticalAlignment="Top" Background="{DynamicResource TopGlowBrush}" IsHitTestVisible="False" />
+        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="Transparent">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="48" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="58" />
+                </Grid.RowDefinitions>
 
-            <!-- Title bar -->
-            <Grid Grid.Row="0" Margin="20,0,12,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <TextBlock Text="{Binding [Settings_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" VerticalAlignment="Center" />
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource IconButton}" Click="Close_Click"
-                        ToolTip="{Binding [Common_Close], Source={x:Static loc:Loc.Instance}}">
-                    <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
-                </Button>
-            </Grid>
-
-            <!-- Content -->
-            <Grid Grid.Row="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="148" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Navigation -->
-                <Border Grid.Column="0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,1,0" Padding="10,10">
-                    <StackPanel>
-                        <RadioButton x:Name="GeneralNav" Content="{Binding [Settings_Nav_General], Source={x:Static loc:Loc.Instance}}"
-                                     Style="{StaticResource NavItem}" GroupName="SettingsNav" IsChecked="True" Tag="general" Checked="Nav_Checked" />
-                        <RadioButton Content="{Binding [Settings_Nav_Model], Source={x:Static loc:Loc.Instance}}"
-                                     Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="model" Checked="Nav_Checked" />
-                        <RadioButton Content="{Binding [Settings_Nav_Translate], Source={x:Static loc:Loc.Instance}}"
-                                     Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="translate" Checked="Nav_Checked" />
-                        <RadioButton Content="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}"
-                                     Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="about" Checked="Nav_Checked" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Panels -->
-                <Border Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <Grid Margin="20,14,14,14">
-
-                            <!-- General -->
-                            <StackPanel x:Name="PanelGeneral">
-                                <TextBlock Text="{Binding [General_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
-                                <TextBlock Text="{Binding [General_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}" Margin="0,4,0,14" />
-
-                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding [General_HotkeyLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <Border x:Name="HotkeyBox" Style="{StaticResource HotkeyBoxStyle}"
-                                                GotKeyboardFocus="HotkeyBox_GotKeyboardFocus"
-                                                LostKeyboardFocus="HotkeyBox_LostKeyboardFocus"
-                                                PreviewKeyDown="HotkeyBox_PreviewKeyDown"
-                                                MouseLeftButtonDown="HotkeyBox_MouseLeftButtonDown">
-                                            <TextBlock Text="{Binding HotkeyDisplay}" FontSize="13" FontWeight="Medium"
-                                                       Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                        </Border>
-                                        <TextBlock Text="{Binding [General_HotkeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource CardBorder}">
-                                    <StackPanel>
-                                        <Grid Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding [General_AutoStartTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
-                                                <TextBlock Text="{Binding [General_AutoStartDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
-                                            </StackPanel>
-                                            <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding AutoStart}" VerticalAlignment="Center" />
-                                        </Grid>
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
-                                        <Grid Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding [General_CloseOnDeactivateTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
-                                                <TextBlock Text="{Binding [General_CloseOnDeactivateDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
-                                            </StackPanel>
-                                            <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding CloseOnDeactivate}" VerticalAlignment="Center" />
-                                        </Grid>
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
-                                        <Grid Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding [General_ThemeTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
-                                                <TextBlock Text="{Binding [General_ThemeDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
-                                            </StackPanel>
-                                            <ComboBox Grid.Column="1" Width="124" Height="30" VerticalAlignment="Center"
-                                                      ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                      SelectedValue="{Binding Theme, Mode=TwoWay}" />
-                                        </Grid>
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding [General_LanguageTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
-                                                <TextBlock Text="{Binding [General_LanguageDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
-                                            </StackPanel>
-                                            <ComboBox Grid.Column="1" Width="124" Height="30" VerticalAlignment="Center"
-                                                      ItemsSource="{Binding UiLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                      SelectedValue="{Binding UiLanguage, Mode=TwoWay}" />
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!-- Model -->
-                            <StackPanel x:Name="PanelModel" Visibility="Collapsed">
-                                <TextBlock Text="{Binding [Model_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
-                                <TextBlock Text="{Binding [Model_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                           Margin="0,4,0,14" TextWrapping="Wrap" />
-
-                                <Border Style="{StaticResource CardBorder}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding [Model_ProviderLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <ComboBox ItemsSource="{Binding ProviderOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                  SelectedValue="{Binding SelectedProvider, Mode=TwoWay}" />
-
-                                        <TextBlock Text="{Binding [Model_BaseUrlLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
-                                        <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}"
-                                                 Tag="{Binding [Model_BaseUrlPlaceholder], Source={x:Static loc:Loc.Instance}}" />
-
-                                        <TextBlock Text="{Binding [Model_ModelLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
-                                        <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"
-                                                 Tag="{Binding [Model_ModelPlaceholder], Source={x:Static loc:Loc.Instance}}" />
-
-                                        <TextBlock Text="{Binding [Model_ApiKeyLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
-                                        <PasswordBox x:Name="ApiKeyBox" />
-                                        <TextBlock Text="{Binding [Model_ApiKeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding [Model_OllamaHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="Wrap"
-                                                   Visibility="{Binding IsOllama, Converter={StaticResource BoolToVis}}" />
-
-                                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                            <Button Content="{Binding [Model_TestButton], Source={x:Static loc:Loc.Instance}}"
-                                                    Style="{StaticResource SecondaryButton}" Click="Test_Click" IsEnabled="{Binding CanTest}" />
-                                            <TextBlock Text="{Binding TestStatus}" Style="{StaticResource TestStatusText}"
-                                                       Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="290" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!-- Translation -->
-                            <StackPanel x:Name="PanelTranslate" Visibility="Collapsed">
-                                <TextBlock Text="{Binding [Translate_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
-                                <TextBlock Text="{Binding [Translate_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                           Margin="0,4,0,14" TextWrapping="Wrap" />
-
-                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding [Translate_TargetLanguageLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <ComboBox ItemsSource="{Binding TargetLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                  SelectedValue="{Binding TargetLanguage, Mode=TwoWay}" Width="180" HorizontalAlignment="Left" />
-
-                                        <Grid Margin="0,16,0,6">
-                                            <TextBlock Text="{Binding [Translate_PromptLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0" VerticalAlignment="Center" />
-                                            <Button Content="{Binding [Translate_PromptReset], Source={x:Static loc:Loc.Instance}}"
-                                                    Style="{StaticResource GhostButton}" Height="24" Padding="8,0" HorizontalAlignment="Right"
-                                                    Command="{Binding ResetPromptCommand}" />
-                                        </Grid>
-                                        <TextBox Text="{Binding PromptTemplate, UpdateSourceTrigger=PropertyChanged}"
-                                                 AcceptsReturn="True" TextWrapping="Wrap" Height="120" VerticalContentAlignment="Top"
-                                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" />
-                                        <TextBlock Text="{Binding [Translate_PromptHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource CardBorder}">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding [Translate_MaxLengthLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <TextBox Text="{Binding MaxTextLengthText, UpdateSourceTrigger=PropertyChanged}" Width="140" HorizontalAlignment="Left" />
-                                        <TextBlock Text="{Binding [Translate_MaxLengthHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="Wrap" />
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,14" />
-                                        <Grid Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding [Translate_CacheTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
-                                                <TextBlock Text="{Binding [Translate_CacheDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
-                                            </StackPanel>
-                                            <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding CacheEnabled}" VerticalAlignment="Center" />
-                                        </Grid>
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding CacheInfo}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
-                                            <Button Grid.Column="1" Content="{Binding [Translate_ClearCache], Source={x:Static loc:Loc.Instance}}"
-                                                    Style="{StaticResource DangerButton}" Command="{Binding ClearCacheCommand}" />
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-
-                            <!-- About -->
-                            <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
-                                <TextBlock Text="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
-                                <TextBlock Text="{Binding [About_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                           Margin="0,4,0,14" TextWrapping="Wrap" />
-
-                                <Border Style="{StaticResource CardBorder}">
-                                    <StackPanel>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="SelectTranslate" Style="{StaticResource SectionTitleText}" />
-                                            <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="8,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,14" />
-                                        <TextBlock Text="{Binding [About_Version], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
-                                        <TextBlock Text="{Binding [About_ConfigPath], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <TextBlock Text="{Binding ConfigPath}" Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,0,0,12" />
-                                        <TextBlock Text="{Binding [About_LogDir], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                        <TextBlock Text="{Binding LogDirectory}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-                    </ScrollViewer>
-                </Border>
-            </Grid>
-
-            <!-- Footer -->
-            <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,0,20,0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="12"
-                               VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                               Visibility="{Binding HasValidationError, Converter={StaticResource BoolToVis}}" />
-                    <Button Grid.Column="1" Content="{Binding [Common_Cancel], Source={x:Static loc:Loc.Instance}}"
-                            Style="{StaticResource SecondaryButton}" MinWidth="72" Margin="0,0,8,0" Click="Cancel_Click" />
-                    <Button Grid.Column="2" Content="{Binding [Common_Save], Source={x:Static loc:Loc.Instance}}"
-                            Style="{StaticResource PrimaryButton}" MinWidth="72" Click="Save_Click" />
+                <!-- Title bar -->
+                <Grid Grid.Row="0" Margin="20,0,12,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <TextBlock Text="{Binding [Settings_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource WindowTitleText}" VerticalAlignment="Center" />
+                    <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource IconButton}" Click="Close_Click"
+                            ToolTip="{Binding [Common_Close], Source={x:Static loc:Loc.Instance}}">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
+                    </Button>
                 </Grid>
-            </Border>
-        </Grid>
-    </Border>
+
+                <!-- Content -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="152" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Navigation -->
+                    <Border Grid.Column="0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,1,0" Padding="12,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="6,0,0,14">
+                                <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                               Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="SelectTranslate" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"
+                                           Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <RadioButton x:Name="GeneralNav" Style="{StaticResource NavItem}" GroupName="SettingsNav" IsChecked="True" Tag="general" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE713;" Style="{StaticResource NavIcon}" />
+                                    <TextBlock Text="{Binding [Settings_Nav_General], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="model" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE945;" Style="{StaticResource NavIcon}" />
+                                    <TextBlock Text="{Binding [Settings_Nav_Model], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="translate" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE774;" Style="{StaticResource NavIcon}" />
+                                    <TextBlock Text="{Binding [Settings_Nav_Translate], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" GroupName="SettingsNav" Tag="about" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" Style="{StaticResource NavIcon}" />
+                                    <TextBlock Text="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Panels -->
+                    <Border Grid.Column="1" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <Grid Margin="22,16,14,18">
+
+                                <!-- General -->
+                                <StackPanel x:Name="PanelGeneral">
+                                    <TextBlock Text="{Binding [General_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
+                                    <TextBlock Text="{Binding [General_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}" Margin="0,4,0,14" />
+
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [General_HotkeyLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <Border x:Name="HotkeyBox" Style="{StaticResource HotkeyBoxStyle}"
+                                                    GotKeyboardFocus="HotkeyBox_GotKeyboardFocus"
+                                                    LostKeyboardFocus="HotkeyBox_LostKeyboardFocus"
+                                                    PreviewKeyDown="HotkeyBox_PreviewKeyDown"
+                                                    MouseLeftButtonDown="HotkeyBox_MouseLeftButtonDown">
+                                                <TextBlock Text="{Binding HotkeyDisplay}" FontSize="13" FontWeight="Medium"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="{Binding [General_HotkeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                                       Margin="0,8,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <Grid Margin="0,0,0,14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding [General_AutoStartTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
+                                                    <TextBlock Text="{Binding [General_AutoStartDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding AutoStart}" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
+                                            <Grid Margin="0,0,0,14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding [General_CloseOnDeactivateTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
+                                                    <TextBlock Text="{Binding [General_CloseOnDeactivateDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding CloseOnDeactivate}" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
+                                            <Grid Margin="0,0,0,14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding [General_ThemeTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
+                                                    <TextBlock Text="{Binding [General_ThemeDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
+                                                </StackPanel>
+                                                <ComboBox Grid.Column="1" Width="124" Height="30" VerticalAlignment="Center"
+                                                          ItemsSource="{Binding ThemeOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding Theme, Mode=TwoWay}" />
+                                            </Grid>
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding [General_LanguageTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
+                                                    <TextBlock Text="{Binding [General_LanguageDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
+                                                </StackPanel>
+                                                <ComboBox Grid.Column="1" Width="124" Height="30" VerticalAlignment="Center"
+                                                          ItemsSource="{Binding UiLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding UiLanguage, Mode=TwoWay}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Model -->
+                                <StackPanel x:Name="PanelModel" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding [Model_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
+                                    <TextBlock Text="{Binding [Model_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                               Margin="0,4,0,14" TextWrapping="Wrap" />
+
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Model_ProviderLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <ComboBox ItemsSource="{Binding ProviderOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding SelectedProvider, Mode=TwoWay}" />
+
+                                            <TextBlock Text="{Binding [Model_BaseUrlLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
+                                            <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="{Binding [Model_BaseUrlPlaceholder], Source={x:Static loc:Loc.Instance}}" />
+
+                                            <TextBlock Text="{Binding [Model_ModelLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
+                                            <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"
+                                                     Tag="{Binding [Model_ModelPlaceholder], Source={x:Static loc:Loc.Instance}}" />
+
+                                            <TextBlock Text="{Binding [Model_ApiKeyLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
+                                            <PasswordBox x:Name="ApiKeyBox" />
+                                            <TextBlock Text="{Binding [Model_ApiKeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                                       Margin="0,8,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding [Model_OllamaHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                                       Margin="0,8,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding IsOllama, Converter={StaticResource BoolToVis}}" />
+
+                                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                                <Button Content="{Binding [Model_TestButton], Source={x:Static loc:Loc.Instance}}"
+                                                        Style="{StaticResource SecondaryButton}" Click="Test_Click" IsEnabled="{Binding CanTest}" />
+                                                <TextBlock Text="{Binding TestStatus}" Style="{StaticResource TestStatusText}"
+                                                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="290" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Translation -->
+                                <StackPanel x:Name="PanelTranslate" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding [Translate_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
+                                    <TextBlock Text="{Binding [Translate_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                               Margin="0,4,0,14" TextWrapping="Wrap" />
+
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Translate_TargetLanguageLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <ComboBox ItemsSource="{Binding TargetLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                      SelectedValue="{Binding TargetLanguage, Mode=TwoWay}" Width="180" HorizontalAlignment="Left" />
+
+                                            <Grid Margin="0,16,0,6">
+                                                <TextBlock Text="{Binding [Translate_PromptLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0" VerticalAlignment="Center" />
+                                                <Button Content="{Binding [Translate_PromptReset], Source={x:Static loc:Loc.Instance}}"
+                                                        Style="{StaticResource GhostButton}" Height="24" Padding="8,0" HorizontalAlignment="Right"
+                                                        Command="{Binding ResetPromptCommand}" />
+                                            </Grid>
+                                            <TextBox Text="{Binding PromptTemplate, UpdateSourceTrigger=PropertyChanged}"
+                                                     AcceptsReturn="True" TextWrapping="Wrap" Height="120" VerticalContentAlignment="Top"
+                                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" />
+                                            <TextBlock Text="{Binding [Translate_PromptHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                                       Margin="0,8,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding [Translate_MaxLengthLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <TextBox Text="{Binding MaxTextLengthText, UpdateSourceTrigger=PropertyChanged}" Width="140" HorizontalAlignment="Left" />
+                                            <TextBlock Text="{Binding [Translate_MaxLengthHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                                       Margin="0,8,0,0" TextWrapping="Wrap" />
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,14" />
+                                            <Grid Margin="0,0,0,14">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding [Translate_CacheTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
+                                                    <TextBlock Text="{Binding [Translate_CacheDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
+                                                </StackPanel>
+                                                <CheckBox Grid.Column="1" Style="{StaticResource LinearSwitch}" IsChecked="{Binding CacheEnabled}" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,0,0,14" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding CacheInfo}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                                                <Button Grid.Column="1" Content="{Binding [Translate_ClearCache], Source={x:Static loc:Loc.Instance}}"
+                                                        Style="{StaticResource DangerButton}" Command="{Binding ClearCacheCommand}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- About -->
+                                <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
+                                    <TextBlock Text="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
+                                    <TextBlock Text="{Binding [About_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
+                                               Margin="0,4,0,14" TextWrapping="Wrap" />
+
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center">
+                                                    <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
+                                                               Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="SelectTranslate" Style="{StaticResource SectionTitleText}" />
+                                                    <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,16" />
+                                            <TextBlock Text="{Binding [About_Version], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <TextBlock Text="{Binding AppVersion}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
+                                            <TextBlock Text="{Binding [About_ConfigPath], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <TextBlock Text="{Binding ConfigPath}" Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                                            <TextBlock Text="{Binding [About_LogDir], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
+                                            <TextBlock Text="{Binding LogDirectory}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+
+                <!-- Footer -->
+                <Border Grid.Row="2" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,0,20,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="12"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                                   Visibility="{Binding HasValidationError, Converter={StaticResource BoolToVis}}" />
+                        <Button Grid.Column="1" Content="{Binding [Common_Cancel], Source={x:Static loc:Loc.Instance}}"
+                                Style="{StaticResource SecondaryButton}" MinWidth="74" Margin="0,0,8,0" Click="Cancel_Click" />
+                        <Button Grid.Column="2" Content="{Binding [Common_Save], Source={x:Static loc:Loc.Instance}}"
+                                Style="{StaticResource PrimaryButton}" MinWidth="74" Click="Save_Click" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>
