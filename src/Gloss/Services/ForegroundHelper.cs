@@ -97,6 +97,25 @@ public static class ForegroundHelper
         window.Top = Math.Max(workTop + 8, Math.Min(top, maxTop));
     }
 
+    /// <summary>Positions the window at the given DIP coordinates, clamped to the working area of the monitor they fall on.</summary>
+    public static void PositionAt(Window window, double leftDip, double topDip, double widthDip, double heightDip)
+    {
+        var dpi = VisualTreeHelper.GetDpi(window);
+        var screen = Forms.Screen.FromPoint(new Drawing.Point(
+            (int)Math.Round(leftDip * dpi.DpiScaleX),
+            (int)Math.Round(topDip * dpi.DpiScaleY)));
+        var work = screen.WorkingArea;
+        var workLeft = work.Left / dpi.DpiScaleX;
+        var workTop = work.Top / dpi.DpiScaleY;
+        var workRight = work.Right / dpi.DpiScaleX;
+        var workBottom = work.Bottom / dpi.DpiScaleY;
+
+        var maxLeft = Math.Max(workLeft + 8, workRight - widthDip - 8);
+        var maxTop = Math.Max(workTop + 8, workBottom - heightDip - 8);
+        window.Left = Math.Max(workLeft + 8, Math.Min(leftDip, maxLeft));
+        window.Top = Math.Max(workTop + 8, Math.Min(topDip, maxTop));
+    }
+
     /// <summary>Centers the window on the working area of the monitor that currently contains the mouse cursor.</summary>
     public static void CenterOnCursorScreen(Window window, double widthDip, double heightDip)
     {

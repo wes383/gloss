@@ -54,9 +54,10 @@ public partial class ResultWindow : Window
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
-    public void ShowResult()
+    public void ShowResult(double? anchorLeft = null, double? anchorTop = null)
     {
         var animate = !IsVisible;
+        var hasAnchor = anchorLeft.HasValue && anchorTop.HasValue;
         if (animate)
         {
             Motion.PrepareEnter(RootGrid);
@@ -66,12 +67,28 @@ public partial class ResultWindow : Window
         {
             // Pre-position using the measured content height so the first frame does not appear at a stale spot.
             RootGrid.Measure(new Size(Width, double.PositiveInfinity));
-            ForegroundHelper.PositionNearCursor(this, Width, RootGrid.DesiredSize.Height);
+            if (hasAnchor)
+            {
+                ForegroundHelper.PositionAt(this, anchorLeft!.Value, anchorTop!.Value, Width, RootGrid.DesiredSize.Height);
+            }
+            else
+            {
+                ForegroundHelper.PositionNearCursor(this, Width, RootGrid.DesiredSize.Height);
+            }
+
             Show();
         }
 
         UpdateLayout();
-        ForegroundHelper.PositionNearCursor(this, ActualWidth, ActualHeight);
+        if (hasAnchor)
+        {
+            ForegroundHelper.PositionAt(this, anchorLeft!.Value, anchorTop!.Value, ActualWidth, ActualHeight);
+        }
+        else
+        {
+            ForegroundHelper.PositionNearCursor(this, ActualWidth, ActualHeight);
+        }
+
         ForegroundHelper.ForceForeground(this);
 
         if (animate)

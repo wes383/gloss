@@ -213,7 +213,10 @@ public sealed class AppCoordinator : IDisposable
 
     private void OnInputSubmitted(string text, string targetLanguage, string? languageA, string? languageB)
     {
-        _ = TranslateAndShowAsync(text, targetLanguage, languageA, languageB);
+        // The result window replaces the input window at the same spot instead of following the cursor.
+        double? anchorLeft = _inputWindow?.Left;
+        double? anchorTop = _inputWindow?.Top;
+        _ = TranslateAndShowAsync(text, targetLanguage, languageA, languageB, anchorLeft, anchorTop);
     }
 
     private void EnsureResultWindow()
@@ -244,7 +247,7 @@ public sealed class AppCoordinator : IDisposable
         };
     }
 
-    private Task TranslateAndShowAsync(string rawText, string targetLanguage, string? languageA = null, string? languageB = null)
+    private Task TranslateAndShowAsync(string rawText, string targetLanguage, string? languageA = null, string? languageB = null, double? anchorLeft = null, double? anchorTop = null)
     {
         if (!_config.IsConfigured)
         {
@@ -281,7 +284,7 @@ public sealed class AppCoordinator : IDisposable
         _resultViewModel!.Setup(text, targetLanguage, provider, truncated);
         // Start the run first so the loading row is part of the initial layout pass that sizes the window.
         var run = _resultViewModel.RunAsync(targetLanguage, provider, config, _cache);
-        _resultWindow!.ShowResult();
+        _resultWindow!.ShowResult(anchorLeft, anchorTop);
         _ = run;
         return Task.CompletedTask;
     }
