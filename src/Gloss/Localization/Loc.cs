@@ -117,10 +117,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Translate_CacheInfo"] = "已缓存 {0} 条译文",
         ["Translate_CacheCleared"] = "缓存已清空",
 
-        ["About_Subtitle"] = "Gloss · 常驻托盘的划词翻译工具",
-        ["About_Version"] = "版本",
-        ["About_ConfigPath"] = "配置文件",
-        ["About_LogDir"] = "日志目录",
 
         ["Validation_ProviderRequired"] = "请先选择模型服务（OpenAI 兼容或 Ollama）。",
         ["Validation_ProviderUnknown"] = "未知的模型服务类型。",
@@ -246,11 +242,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Translate_ClearCache"] = "Clear cache",
         ["Translate_CacheInfo"] = "{0} cached translations",
         ["Translate_CacheCleared"] = "Cache cleared",
-
-        ["About_Subtitle"] = "Gloss · Tray-resident selection translator",
-        ["About_Version"] = "Version",
-        ["About_ConfigPath"] = "Config file",
-        ["About_LogDir"] = "Log folder",
 
         ["Validation_ProviderRequired"] = "Choose a model service first (OpenAI-compatible or Ollama).",
         ["Validation_ProviderUnknown"] = "Unknown model service type.",

@@ -42,10 +42,6 @@ public partial class SettingsViewModel : ObservableObject
         new() { Value = Loc.English, Label = "English" },
     };
 
-    public string ConfigPath => ConfigService.ConfigPath;
-
-    public string LogDirectory => LogService.LogDirectory;
-
     public string AppVersion => "0.1.0";
 
     public SettingsViewModel(HttpClient http, TranslationCache cache)

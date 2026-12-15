@@ -293,24 +293,7 @@
                                 <!-- About -->
                                 <StackPanel x:Name="PanelAbout" Visibility="Collapsed">
                                     <TextBlock Text="{Binding [Settings_Nav_About], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource TitleText}" />
-                                    <TextBlock Text="{Binding [About_Subtitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                               Margin="0,4,0,14" TextWrapping="Wrap" />
-
-                                    <Border Style="{StaticResource CardBorder}">
-                                        <StackPanel>
-                                            <StackPanel>
-                                                <TextBlock Text="Gloss" Style="{StaticResource SectionTitleText}" />
-                                                <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
-                                            </StackPanel>
-                                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,16" />
-                                            <TextBlock Text="{Binding [About_Version], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                            <TextBlock Text="{Binding AppVersion}" Style="{StaticResource BodyText}" Margin="0,0,0,12" />
-                                            <TextBlock Text="{Binding [About_ConfigPath], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                            <TextBlock Text="{Binding ConfigPath}" Style="{StaticResource BodyText}" TextWrapping="Wrap" Margin="0,0,0,12" />
-                                            <TextBlock Text="{Binding [About_LogDir], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />
-                                            <TextBlock Text="{Binding LogDirectory}" Style="{StaticResource BodyText}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
+                                    <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
                                 </StackPanel>
                             </Grid>
                         </ScrollViewer>
