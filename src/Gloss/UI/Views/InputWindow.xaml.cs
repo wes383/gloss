@@ -1,7 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Gloss.Config;
 using Gloss.Services;
@@ -138,6 +140,48 @@ public partial class InputWindow : Window
             HideImmediate();
             Submit();
         }
+    }
+
+    private void InputBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Delta == 0)
+        {
+            return;
+        }
+
+        var viewer = FindScrollViewer(InputBox);
+        if (viewer == null || viewer.ScrollableHeight <= 0)
+        {
+            return;
+        }
+
+        // TextBox ignores the wheel while unfocused; scroll its content host explicitly.
+        e.Handled = true;
+        var lines = SystemParameters.WheelScrollLines;
+        var step = lines > 0 ? lines : Math.Max(1, viewer.ViewportHeight - 1);
+        var target = Math.Clamp(viewer.VerticalOffset - e.Delta / 120.0 * step, 0, viewer.ScrollableHeight);
+        viewer.ScrollToVerticalOffset(target);
+    }
+
+    private static ScrollViewer? FindScrollViewer(DependencyObject root)
+    {
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is ScrollViewer viewer)
+            {
+                return viewer;
+            }
+
+            var nested = FindScrollViewer(child);
+            if (nested != null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

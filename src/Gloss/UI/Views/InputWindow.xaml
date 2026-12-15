@@ -57,7 +57,8 @@
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              VerticalContentAlignment="Top"
-                             PreviewKeyDown="InputBox_PreviewKeyDown" />
+                             PreviewKeyDown="InputBox_PreviewKeyDown"
+                             PreviewMouseWheel="InputBox_PreviewMouseWheel" />
                     <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
                                FontSize="14"
                                Margin="13,9,13,0"
