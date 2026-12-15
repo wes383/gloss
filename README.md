@@ -29,5 +29,3 @@ dotnet run --project src/Gloss
 2. Select text in any app and press `Ctrl+Alt+T` (default hotkey) to see the translation.
 3. With no selection, press the hotkey to open the input window; press `Enter` to translate.
 4. Right-click the tray icon to open the input window, settings, or exit.
-
-Settings changes apply immediately.
