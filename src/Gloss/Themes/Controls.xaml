@@ -436,12 +436,10 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type CheckBox}">
-                    <Border x:Name="FocusRing" CornerRadius="14" BorderThickness="1" BorderBrush="Transparent" Padding="2"
-                            Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Center">
-                        <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource LineStrongBrush}">
-                            <Ellipse x:Name="Knob" Width="14" Height="14" Fill="#FFFFFF" HorizontalAlignment="Left"
-                                     Margin="3,0,0,0" VerticalAlignment="Center" />
-                        </Border>
+                    <Border x:Name="Track" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource LineStrongBrush}"
+                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Ellipse x:Name="Knob" Width="14" Height="14" Fill="#FFFFFF" HorizontalAlignment="Left"
+                                 Margin="3,0,0,0" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
@@ -451,9 +449,6 @@
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Track" Property="Opacity" Value="0.88" />
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Track" Property="Opacity" Value="0.45" />

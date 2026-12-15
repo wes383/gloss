@@ -56,15 +56,19 @@
                              FontSize="14"
                              MinHeight="104"
                              MaxHeight="168"
-                             Padding="8,6"
+                             Padding="6,4"
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              VerticalContentAlignment="Top"
                              PreviewKeyDown="InputBox_PreviewKeyDown" />
-                    <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}}"
-                               Foreground="{DynamicResource TextTertiaryBrush}" FontSize="14" Margin="9,7,0,0" IsHitTestVisible="False">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
+                    <TextBox Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}}"
+                             IsReadOnly="True" Focusable="False" IsHitTestVisible="False"
+                             Background="Transparent" BorderBrush="Transparent"
+                             Padding="6,4" FontSize="14"
+                             Foreground="{DynamicResource TextTertiaryBrush}"
+                             VerticalContentAlignment="Top">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
                                 <Setter Property="Visibility" Value="Collapsed" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Text}" Value="">
@@ -72,8 +76,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                        </TextBox.Style>
+                    </TextBox>
                 </Grid>
 
                 <!-- Footer -->

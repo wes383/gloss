@@ -345,6 +345,10 @@ public partial class SettingsViewModel : ObservableObject
 
     private void RefreshLocalizedOptions()
     {
+        // Replacing ItemsSource clears ComboBox selection; keep the current values and re-sync them.
+        var provider = SelectedProvider;
+        var theme = Theme;
+
         ProviderOptions = new List<OptionItem>
         {
             new() { Value = "openai", Label = Loc.Get("Model_Provider_OpenAI") },
@@ -358,6 +362,25 @@ public partial class SettingsViewModel : ObservableObject
         };
         OnPropertyChanged(nameof(ProviderOptions));
         OnPropertyChanged(nameof(ThemeOptions));
+
+        if (SelectedProvider != provider)
+        {
+            SelectedProvider = provider;
+        }
+        else
+        {
+            OnPropertyChanged(nameof(SelectedProvider));
+        }
+
+        if (Theme != theme)
+        {
+            Theme = theme;
+        }
+        else
+        {
+            OnPropertyChanged(nameof(Theme));
+        }
+
         UpdateCacheInfo();
     }
 
