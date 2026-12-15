@@ -52,14 +52,11 @@
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{Binding OriginalToggleLabel}" Style="{StaticResource GhostButton}" Height="28" Padding="9,0"
-                                Command="{Binding ToggleOriginalCommand}"
-                                ToolTip="{Binding [Result_ToggleOriginal_Tip], Source={x:Static loc:Loc.Instance}}" Margin="0,0,4,0" />
-                        <Button Style="{StaticResource IconButton}" Command="{Binding CopyCommand}"
-                                ToolTip="{Binding [Result_CopyTip], Source={x:Static loc:Loc.Instance}}">
+                                Command="{Binding ToggleOriginalCommand}" Margin="0,0,4,0" />
+                        <Button Style="{StaticResource IconButton}" Command="{Binding CopyCommand}">
                             <TextBlock Text="&#xE8C8;" Style="{StaticResource IconGlyph}" />
                         </Button>
-                        <Button Style="{StaticResource IconButton}" Click="Close_Click"
-                                ToolTip="{Binding [Common_CloseEsc], Source={x:Static loc:Loc.Instance}}">
+                        <Button Style="{StaticResource IconButton}" Click="Close_Click">
                             <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
                         </Button>
                     </StackPanel>

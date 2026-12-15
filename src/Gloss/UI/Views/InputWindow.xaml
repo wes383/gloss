@@ -41,8 +41,7 @@
                                   SelectedValuePath="Value"
                                   SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Close_Click"
-                            ToolTip="{Binding [Common_CloseEsc], Source={x:Static loc:Loc.Instance}}">
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Close_Click">
                         <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
                     </Button>
                 </Grid>
