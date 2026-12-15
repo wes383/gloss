@@ -24,7 +24,7 @@
     </Window.Resources>
 
     <Border x:Name="RootGrid" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1" CornerRadius="16">
+            BorderThickness="1" CornerRadius="16" MouseLeftButtonDown="Header_MouseLeftButtonDown">
         <Grid ui:RoundedClip.Radius="15">
             <Border Height="120" VerticalAlignment="Top" Background="{DynamicResource TopGlowBrush}" IsHitTestVisible="False" />
             <Grid>
@@ -36,7 +36,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
-                <Grid Grid.Row="0" Margin="20,14,12,12" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Grid.Row="0" Margin="20,14,12,12" Background="Transparent">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />

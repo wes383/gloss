@@ -19,12 +19,12 @@
         SnapsToDevicePixels="True">
 
     <Border x:Name="RootGrid" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1" CornerRadius="16">
+            BorderThickness="1" CornerRadius="16" MouseLeftButtonDown="Header_MouseLeftButtonDown">
         <Grid ui:RoundedClip.Radius="15">
             <Border Height="130" VerticalAlignment="Top" Background="{DynamicResource TopGlowBrush}" IsHitTestVisible="False" />
             <StackPanel Margin="22,16,22,18">
                 <!-- Header -->
-                <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Background="Transparent">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
