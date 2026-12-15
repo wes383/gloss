@@ -42,7 +42,14 @@ public partial class SettingsViewModel : ObservableObject
         new() { Value = Loc.English, Label = "English" },
     };
 
-    public string AppVersion => "0.1.0";
+    public string AppVersion
+    {
+        get
+        {
+            var version = typeof(SettingsViewModel).Assembly.GetName().Version;
+            return version == null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}";
+        }
+    }
 
     public SettingsViewModel(HttpClient http, TranslationCache cache)
     {
