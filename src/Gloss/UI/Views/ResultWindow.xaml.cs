@@ -18,6 +18,7 @@ public partial class ResultWindow : Window
     private bool _allowClose;
     private int _motionVersion;
     private int _originalVersion;
+    private long _ignoreDeactivateUntil;
 
     public Func<bool>? CloseOnDeactivateProvider { get; set; }
 
@@ -31,6 +32,13 @@ public partial class ResultWindow : Window
         Activated += (_, _) => _wasActive = true;
         Deactivated += (_, _) =>
         {
+            // Showing the window can briefly bounce activation (the OS foreground lock or the hotkey's
+            // owner reclaiming focus) before ForceForeground settles it. Do not hide during that window.
+            if (Environment.TickCount64 < _ignoreDeactivateUntil)
+            {
+                return;
+            }
+
             if (!_wasActive)
             {
                 return;
@@ -56,6 +64,7 @@ public partial class ResultWindow : Window
 
     public void ShowResult(double? anchorLeft = null, double? anchorTop = null)
     {
+        _ignoreDeactivateUntil = Environment.TickCount64 + 350;
         var animate = !IsVisible;
         var hasAnchor = anchorLeft.HasValue && anchorTop.HasValue;
         if (animate)
@@ -95,10 +104,13 @@ public partial class ResultWindow : Window
         {
             Motion.PlayEnter(RootGrid);
         }
+
+        LogService.Info($"Result window shown: visible={IsVisible}, active={IsActive}, pos={Left:0},{Top:0}, size={ActualWidth:0}x{ActualHeight:0}.");
     }
 
     public void HideWithCancel()
     {
+        LogService.Info("Result window hidden because it lost focus.");
         _viewModel.Cancel();
         _wasActive = false;
         HideImmediate();

@@ -18,6 +18,7 @@ public partial class InputWindow : Window
     private bool _wasActive;
     private bool _allowClose;
     private int _motionVersion;
+    private long _ignoreDeactivateUntil;
 
     public InputWindow(InputViewModel viewModel)
     {
@@ -38,6 +39,12 @@ public partial class InputWindow : Window
         Activated += (_, _) => _wasActive = true;
         Deactivated += (_, _) =>
         {
+            // Showing the window can briefly bounce activation before ForceForeground settles it; ignore that.
+            if (Environment.TickCount64 < _ignoreDeactivateUntil)
+            {
+                return;
+            }
+
             // Hide only after the window actually had focus, so a failed focus grab does not hide it immediately.
             if (_wasActive)
             {
@@ -60,6 +67,7 @@ public partial class InputWindow : Window
         _isComposing = false;
         _viewModel.Reset(config.TargetLanguage, config.BilingualEnabled, config.BilingualLanguageA, config.BilingualLanguageB);
         _wasActive = false;
+        _ignoreDeactivateUntil = Environment.TickCount64 + 350;
         _motionVersion++;
 
         // Pre-position with an estimated height, then refine once layout has real dimensions.

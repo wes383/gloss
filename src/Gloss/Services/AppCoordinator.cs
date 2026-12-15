@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
@@ -185,7 +186,7 @@ public sealed class AppCoordinator : IDisposable
                 return;
             }
 
-            LogService.Info("Hotkey pressed; capturing selection.");
+            LogService.Info($"Hotkey pressed in {DescribeForegroundProcess()}; capturing selection.");
             var result = await _capture.CaptureAsync();
             if (result != null && !string.IsNullOrWhiteSpace(result.Text))
             {
@@ -210,6 +211,31 @@ public sealed class AppCoordinator : IDisposable
     private void CancelActiveTranslation()
     {
         _resultViewModel?.Cancel();
+    }
+
+    private static string DescribeForegroundProcess()
+    {
+        try
+        {
+            var hwnd = NativeMethods.GetForegroundWindow();
+            if (hwnd == IntPtr.Zero)
+            {
+                return "unknown";
+            }
+
+            NativeMethods.GetWindowThreadProcessId(hwnd, out var pid);
+            if (pid == 0)
+            {
+                return "unknown";
+            }
+
+            using var process = Process.GetProcessById((int)pid);
+            return process.ProcessName;
+        }
+        catch
+        {
+            return "unknown";
+        }
     }
 
     private void EnsureInputWindow()
@@ -293,6 +319,7 @@ public sealed class AppCoordinator : IDisposable
         }
 
         EnsureResultWindow();
+        LogService.Info($"Showing result window for {text.Length} chars (target {targetLanguage}, bilingual {config.BilingualEnabled}).");
         var provider = new OpenAiCompatibleProvider(_http, config);
         _resultViewModel!.Setup(text, targetLanguage, provider, truncated);
         // Start the run first so the loading row is part of the initial layout pass that sizes the window.
