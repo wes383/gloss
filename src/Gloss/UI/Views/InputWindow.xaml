@@ -56,12 +56,13 @@
                              FontSize="14"
                              MinHeight="104"
                              MaxHeight="168"
+                             Padding="8,6"
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              VerticalContentAlignment="Top"
                              PreviewKeyDown="InputBox_PreviewKeyDown" />
                     <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}}"
-                               Foreground="{DynamicResource TextTertiaryBrush}" FontSize="14" Margin="11,9,0,0" IsHitTestVisible="False">
+                               Foreground="{DynamicResource TextTertiaryBrush}" FontSize="14" Margin="9,7,0,0" IsHitTestVisible="False">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />

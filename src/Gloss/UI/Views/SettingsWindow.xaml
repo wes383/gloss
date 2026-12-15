@@ -300,15 +300,9 @@
 
                                     <Border Style="{StaticResource CardBorder}">
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center">
-                                                    <TextBlock Text="&#xE774;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
-                                                               Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Gloss" Style="{StaticResource SectionTitleText}" />
-                                                    <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
-                                                </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="Gloss" Style="{StaticResource SectionTitleText}" />
+                                                <TextBlock Text="{Binding AppVersion, StringFormat=v{0}}" Style="{StaticResource CaptionText}" Margin="0,1,0,0" />
                                             </StackPanel>
                                             <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,16" />
                                             <TextBlock Text="{Binding [About_Version], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" />

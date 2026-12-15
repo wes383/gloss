@@ -1,7 +1,13 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows;
+using System.Windows.Media;
+using Gloss.Interop;
 using Forms = System.Windows.Forms;
+using MediaColor = System.Windows.Media.Color;
+using DrawingColor = System.Drawing.Color;
+using DrawingBrush = System.Drawing.SolidBrush;
 
 namespace Gloss.Tray;
 
@@ -89,20 +95,42 @@ public sealed class TrayService : IDisposable
     {
         try
         {
-            var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"))?.Stream;
-            if (stream != null)
-            {
-                using (stream)
-                {
-                    return new Icon(stream);
-                }
-            }
+            return CreateDotIcon();
         }
         catch (Exception ex)
         {
-            LogService.Warn("Failed to load app icon: " + ex.Message);
+            LogService.Warn("Failed to create tray icon: " + ex.Message);
+            return SystemIcons.Application;
+        }
+    }
+
+    /// <summary>Draws a solid accent-colored dot as the tray icon.</summary>
+    private static Icon CreateDotIcon()
+    {
+        const int size = 32;
+        const float inset = 5f;
+
+        MediaColor accent = (Application.Current?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color
+                            ?? MediaColor.FromRgb(0x10, 0xB9, 0x81);
+
+        using var bitmap = new Bitmap(size, size);
+        using (var g = Graphics.FromImage(bitmap))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(DrawingColor.Transparent);
+            using var brush = new DrawingBrush(DrawingColor.FromArgb(255, accent.R, accent.G, accent.B));
+            g.FillEllipse(brush, inset, inset, size - inset * 2, size - inset * 2);
         }
 
-        return SystemIcons.Application;
+        IntPtr hIcon = bitmap.GetHicon();
+        try
+        {
+            using var temp = Icon.FromHandle(hIcon);
+            return (Icon)temp.Clone();
+        }
+        finally
+        {
+            NativeMethods.DestroyIcon(hIcon);
+        }
     }
 }
