@@ -78,22 +78,26 @@ public sealed class TextCaptureService
             var focused = AutomationElement.FocusedElement;
             if (focused == null)
             {
+                LogService.Info("UIA: no focused element.");
                 return null;
             }
 
             if (focused.Current.IsPassword)
             {
+                LogService.Info("UIA: focused element is a password field.");
                 return null;
             }
 
             if (!focused.TryGetCurrentPattern(TextPattern.Pattern, out var patternObject) || patternObject is not TextPattern textPattern)
             {
+                LogService.Info("UIA: focused element does not support TextPattern.");
                 return null;
             }
 
             var ranges = textPattern.GetSelection();
             if (ranges == null || ranges.Length == 0)
             {
+                LogService.Info("UIA: selection is empty.");
                 return null;
             }
 
@@ -166,10 +170,15 @@ public sealed class TextCaptureService
             if (afterSequence == beforeSequence)
             {
                 // Nothing was copied (no selection, or the app ignored Ctrl+C).
+                LogService.Info("Clipboard fallback: clipboard sequence did not change.");
                 return null;
             }
 
             var text = ClipboardHelper.GetTextWithRetry();
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                LogService.Info("Clipboard fallback: copied content has no text.");
+            }
             var readSequence = NativeMethods.GetClipboardSequenceNumber();
 
             // Restore the snapshot only if the clipboard was not changed again while we were reading it.
