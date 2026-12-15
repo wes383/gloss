@@ -60,7 +60,7 @@
                              PreviewKeyDown="InputBox_PreviewKeyDown" />
                     <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
                                FontSize="14"
-                               Margin="11,9,11,0"
+                               Margin="13,9,13,0"
                                Foreground="{DynamicResource TextTertiaryBrush}"
                                IsHitTestVisible="False"
                                TextTrimming="CharacterEllipsis"
