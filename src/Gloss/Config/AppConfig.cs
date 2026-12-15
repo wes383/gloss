@@ -16,7 +16,7 @@ public sealed class AppConfig
         "You are a professional translation engine. Translate the user's text into {targetLanguage}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
 
     public const string DefaultBilingualPromptTemplate =
-        "You are a professional translation engine for text between {languageA} and {languageB}. Detect the source language and translate the user's text into {targetLanguage}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
+        "You are a professional translation engine for text between {languageA} and {languageB}. If the text is in {languageA}, translate it into {languageB}; if it is in {languageB}, translate it into {languageA}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
 
     public int Version { get; set; } = 1;
 

@@ -75,9 +75,14 @@ public sealed class ConfigService
         config.PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate)
             ? AppConfig.DefaultPromptTemplate
             : config.PromptTemplate;
-        config.BilingualPromptTemplate = string.IsNullOrWhiteSpace(config.BilingualPromptTemplate)
-            ? AppConfig.DefaultBilingualPromptTemplate
-            : config.BilingualPromptTemplate;
+        const string legacyBilingualPrompt =
+            "You are a professional translation engine for text between {languageA} and {languageB}. Detect the source language and translate the user's text into {targetLanguage}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
+        if (string.IsNullOrWhiteSpace(config.BilingualPromptTemplate)
+            || config.BilingualPromptTemplate == legacyBilingualPrompt)
+        {
+            config.BilingualPromptTemplate = AppConfig.DefaultBilingualPromptTemplate;
+        }
+
         if (config.MaxTextLength < 100)
         {
             config.MaxTextLength = 4000;
