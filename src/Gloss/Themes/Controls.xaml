@@ -87,7 +87,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
-        <Setter Property="Background" Value="{DynamicResource AccentGradientBrush}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Height" Value="34" />
@@ -107,7 +107,6 @@
                                 <DropShadowEffect BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.32" Color="#10B981" />
                             </Border.Effect>
                         </Border>
-                        <Border CornerRadius="8" Background="{DynamicResource TopHighlightBrush}" IsHitTestVisible="False" />
                         <Border x:Name="HoverVeil" CornerRadius="8" Background="{DynamicResource PrimaryHoverVeilBrush}"
                                 Opacity="0" IsHitTestVisible="False" />
                         <Border x:Name="PressVeil" CornerRadius="8" Background="{DynamicResource PrimaryPressVeilBrush}"
@@ -672,13 +671,10 @@
                 </TextBlock.RenderTransform>
             </TextBlock>
             <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True"
-                   Focusable="False" PopupAnimation="Fade" HorizontalOffset="-6" VerticalOffset="-4">
+                   Focusable="False" PopupAnimation="Fade" VerticalOffset="2">
                 <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineBrush}"
                         BorderThickness="1" CornerRadius="10" MinWidth="{TemplateBinding ActualWidth}"
-                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Padding="5" Margin="6">
-                    <Border.Effect>
-                        <DropShadowEffect BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.45" Color="#000000" />
-                    </Border.Effect>
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}" Padding="5">
                     <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                     </ScrollViewer>

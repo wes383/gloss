@@ -30,15 +30,6 @@
     <SolidColorBrush x:Key="PrimaryPressVeilBrush" Color="#24000000" />
     <SolidColorBrush x:Key="FocusRingBrush" Color="#3310B981" />
 
-    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1FC48F" Offset="0" />
-        <GradientStop Color="#0FA873" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="TopHighlightBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#33FFFFFF" Offset="0" />
-        <GradientStop Color="#00FFFFFF" Offset="1" />
-    </LinearGradientBrush>
-
     <RadialGradientBrush x:Key="TopGlowBrush" Center="0.5,0" GradientOrigin="0.5,0" RadiusX="0.8" RadiusY="0.95">
         <GradientStop Color="#1210B981" Offset="0" />
         <GradientStop Color="#0610B981" Offset="0.55" />
