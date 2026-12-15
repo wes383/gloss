@@ -24,23 +24,25 @@ public static class KeyboardSender
 
         // Make sure Alt/Shift/Win are not stuck down; Ctrl is managed by the synthetic sequence below.
         ReleaseModifiers(NativeMethods.VK_MENU, NativeMethods.VK_SHIFT, NativeMethods.VK_LWIN, NativeMethods.VK_RWIN);
+        Thread.Sleep(10);
 
+        // Send key events separately with small gaps: some apps (and cold browsers) ignore a batched
+        // Ctrl+C injection, while a short physical-like sequence is handled reliably.
         var size = Marshal.SizeOf<NativeMethods.INPUT>();
-        var down = new[]
-        {
-            CreateKeyInput(NativeMethods.VK_CONTROL, 0),
-            CreateKeyInput(NativeMethods.VK_C, 0),
-        };
-        var up = new[]
-        {
-            CreateKeyInput(NativeMethods.VK_C, NativeMethods.KEYEVENTF_KEYUP),
-            CreateKeyInput(NativeMethods.VK_CONTROL, NativeMethods.KEYEVENTF_KEYUP),
-        };
+        var ok = Send(CreateKeyInput(NativeMethods.VK_CONTROL, 0), size);
+        Thread.Sleep(12);
+        ok &= Send(CreateKeyInput(NativeMethods.VK_C, 0), size);
+        Thread.Sleep(28);
+        ok &= Send(CreateKeyInput(NativeMethods.VK_C, NativeMethods.KEYEVENTF_KEYUP), size);
+        Thread.Sleep(12);
+        ok &= Send(CreateKeyInput(NativeMethods.VK_CONTROL, NativeMethods.KEYEVENTF_KEYUP), size);
+        return ok;
+    }
 
-        var sentDown = NativeMethods.SendInput((uint)down.Length, down, size);
-        Thread.Sleep(30);
-        var sentUp = NativeMethods.SendInput((uint)up.Length, up, size);
-        return sentDown == down.Length && sentUp == up.Length;
+    private static bool Send(NativeMethods.INPUT input, int size)
+    {
+        var inputs = new[] { input };
+        return NativeMethods.SendInput(1, inputs, size) == 1;
     }
 
     private static void WaitForHotkeyRelease(int timeoutMs)

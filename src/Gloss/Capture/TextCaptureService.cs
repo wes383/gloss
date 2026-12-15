@@ -20,49 +20,96 @@ public sealed record CaptureResult(string Text, CaptureSource Source);
 
 public sealed class TextCaptureService
 {
-    private static readonly TimeSpan UiaTimeout = TimeSpan.FromMilliseconds(300);
-    private static readonly TimeSpan ClipboardTimeout = TimeSpan.FromMilliseconds(350);
+    // Fast path for a warm UIA query; keeps clipboard fallback responsive.
+    private static readonly TimeSpan UiaFastTimeout = TimeSpan.FromMilliseconds(280);
 
-    private readonly ClipboardMonitor _clipboardMonitor;
+    // A cold UIA query (notably a browser enabling accessibility for the first time) can take well over a
+    // second and block the target app's UI thread. Wait for it before injecting Ctrl+C, otherwise the copy
+    // is queued behind the blocked UI thread and times out.
+    private static readonly TimeSpan UiaHardTimeout = TimeSpan.FromMilliseconds(1200);
 
-    public TextCaptureService(ClipboardMonitor clipboardMonitor)
+    private static readonly TimeSpan ClipboardWarmTimeout = TimeSpan.FromMilliseconds(900);
+    private static readonly TimeSpan ClipboardBlockedTimeout = TimeSpan.FromMilliseconds(1800);
+
+    public TextCaptureService()
     {
-        _clipboardMonitor = clipboardMonitor;
+        // Warm up the UI Automation client in the background so the first hotkey does not pay the cold-start
+        // cost of loading UIAutomationClient and initializing COM.
+        _ = Task.Run(WarmUpUia);
+    }
+
+    private static void WarmUpUia()
+    {
+        try
+        {
+            _ = AutomationElement.RootElement;
+            _ = AutomationElement.FocusedElement;
+        }
+        catch
+        {
+            // Warm-up is best effort.
+        }
     }
 
     public async Task<CaptureResult?> CaptureAsync(CancellationToken ct = default)
     {
-        var uiaText = await TryCaptureViaUiaAsync(ct).ConfigureAwait(true);
-        if (!string.IsNullOrWhiteSpace(uiaText))
+        var stopwatch = Stopwatch.StartNew();
+
+        var uiaTask = Task.Run(ReadSelectionFromFocusedElement, ct);
+        var fast = await Task.WhenAny(uiaTask, Task.Delay(UiaFastTimeout, ct)).ConfigureAwait(true);
+        var uiaPending = false;
+
+        if (fast == uiaTask)
         {
-            LogService.Info($"Capture succeeded via UIA ({uiaText.Length} chars).");
-            return new CaptureResult(uiaText.Trim(), CaptureSource.Uia);
+            var text = await SafeUiaResultAsync(uiaTask).ConfigureAwait(true);
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                LogService.Info($"Capture succeeded via UIA ({text.Length} chars) in {stopwatch.ElapsedMilliseconds} ms.");
+                return new CaptureResult(text.Trim(), CaptureSource.Uia);
+            }
+        }
+        else
+        {
+            // Let a slow UIA call finish before sending Ctrl+C so the target's UI thread is free to process it.
+            var remaining = UiaHardTimeout - UiaFastTimeout;
+            var finished = await Task.WhenAny(uiaTask, Task.Delay(remaining, ct)).ConfigureAwait(true);
+            if (finished == uiaTask)
+            {
+                var text = await SafeUiaResultAsync(uiaTask).ConfigureAwait(true);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    LogService.Info($"Capture succeeded via UIA after {stopwatch.ElapsedMilliseconds} ms ({text.Length} chars).");
+                    return new CaptureResult(text.Trim(), CaptureSource.Uia);
+                }
+            }
+            else
+            {
+                uiaPending = true;
+                LogService.Info($"UIA still pending after {stopwatch.ElapsedMilliseconds} ms; trying clipboard fallback.");
+            }
         }
 
-        var clipboardText = await TryCaptureViaClipboardAsync(ct).ConfigureAwait(true);
+        var clipboardTimeout = uiaPending ? ClipboardBlockedTimeout : ClipboardWarmTimeout;
+        var clipboardText = await TryCaptureViaClipboardAsync(clipboardTimeout, ct).ConfigureAwait(true);
         if (!string.IsNullOrWhiteSpace(clipboardText))
         {
-            LogService.Info($"Capture succeeded via clipboard fallback ({clipboardText.Length} chars).");
+            LogService.Info($"Capture succeeded via clipboard fallback ({clipboardText.Length} chars) in {stopwatch.ElapsedMilliseconds} ms.");
             return new CaptureResult(clipboardText.Trim(), CaptureSource.Clipboard);
         }
 
-        LogService.Info("Capture found no selected text.");
+        LogService.Info($"Capture found no selected text after {stopwatch.ElapsedMilliseconds} ms.");
         return null;
     }
 
-    private static async Task<string?> TryCaptureViaUiaAsync(CancellationToken ct)
+    private static async Task<string?> SafeUiaResultAsync(Task<string?> task)
     {
-        var task = Task.Run(() => ReadSelectionFromFocusedElement(), ct);
-        var completed = await Task.WhenAny(task, Task.Delay(UiaTimeout, ct)).ConfigureAwait(true);
-        if (completed != task)
-        {
-            // UIA call is stuck on a slow target app; abandon it and fall back.
-            return null;
-        }
-
         try
         {
             return await task.ConfigureAwait(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
         }
         catch (Exception ex)
         {
@@ -131,70 +178,61 @@ public sealed class TextCaptureService
         }
     }
 
-    private async Task<string?> TryCaptureViaClipboardAsync(CancellationToken ct)
+    private static async Task<string?> TryCaptureViaClipboardAsync(TimeSpan timeout, CancellationToken ct)
     {
         var beforeSequence = NativeMethods.GetClipboardSequenceNumber();
         var snapshot = ClipboardHelper.Snapshot();
 
-        var updated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        void OnClipboardUpdated()
+        if (!KeyboardSender.SendCtrlC())
         {
+            LogService.Warn("Clipboard fallback: failed to inject Ctrl+C (the foreground app may be elevated).");
+            return null;
+        }
+
+        // Keep polling until text shows up: a browser may update the clipboard in several steps (or a
+        // queued copy may land a bit late while the target app is still finishing UI Automation work).
+        var stopwatch = Stopwatch.StartNew();
+        var sawChange = false;
+        string? text = null;
+
+        while (stopwatch.Elapsed < timeout)
+        {
+            ct.ThrowIfCancellationRequested();
+
             if (NativeMethods.GetClipboardSequenceNumber() != beforeSequence)
             {
-                updated.TrySetResult(true);
-            }
-        }
-
-        _clipboardMonitor.ClipboardUpdated += OnClipboardUpdated;
-        try
-        {
-            KeyboardSender.SendCtrlC();
-
-            var stopwatch = Stopwatch.StartNew();
-            while (stopwatch.Elapsed < ClipboardTimeout)
-            {
-                if (NativeMethods.GetClipboardSequenceNumber() != beforeSequence)
+                sawChange = true;
+                text = ClipboardHelper.TryReadText();
+                if (!string.IsNullOrWhiteSpace(text))
                 {
                     break;
                 }
-
-                if (updated.Task.IsCompleted)
-                {
-                    break;
-                }
-
-                await Task.WhenAny(updated.Task, Task.Delay(15, ct)).ConfigureAwait(true);
             }
 
-            var afterSequence = NativeMethods.GetClipboardSequenceNumber();
-            if (afterSequence == beforeSequence)
-            {
-                // Nothing was copied (no selection, or the app ignored Ctrl+C).
-                LogService.Info("Clipboard fallback: clipboard sequence did not change.");
-                return null;
-            }
-
-            var text = ClipboardHelper.GetTextWithRetry();
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                LogService.Info("Clipboard fallback: copied content has no text.");
-            }
-            var readSequence = NativeMethods.GetClipboardSequenceNumber();
-
-            // Restore the snapshot only if the clipboard was not changed again while we were reading it.
-            if (snapshot != null && NativeMethods.GetClipboardSequenceNumber() == readSequence)
-            {
-                if (!ClipboardHelper.SetDataObjectWithRetry(snapshot))
-                {
-                    LogService.Warn("Failed to restore clipboard snapshot.");
-                }
-            }
-
-            return text;
+            await Task.Delay(sawChange ? 25 : 12, ct).ConfigureAwait(true);
         }
-        finally
+
+        var readSequence = NativeMethods.GetClipboardSequenceNumber();
+        if (readSequence == beforeSequence)
         {
-            _clipboardMonitor.ClipboardUpdated -= OnClipboardUpdated;
+            LogService.Info($"Clipboard fallback: clipboard did not change within {timeout.TotalMilliseconds:0} ms.");
         }
+        else if (string.IsNullOrWhiteSpace(text))
+        {
+            LogService.Info($"Clipboard fallback: clipboard changed but contained no text within {timeout.TotalMilliseconds:0} ms.");
+        }
+
+        // Restore the snapshot only if the clipboard was not changed again while we were reading it.
+        if (snapshot != null && readSequence != beforeSequence)
+        {
+            await Task.Delay(30, ct).ConfigureAwait(true);
+            if (NativeMethods.GetClipboardSequenceNumber() == readSequence
+                && !ClipboardHelper.SetDataObjectWithRetry(snapshot))
+            {
+                LogService.Warn("Failed to restore clipboard snapshot.");
+            }
+        }
+
+        return text;
     }
 }

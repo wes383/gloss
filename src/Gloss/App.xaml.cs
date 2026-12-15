@@ -19,7 +19,6 @@ public partial class App : Application
 {
     private SingleInstance? _singleInstance;
     private MessageWindow? _messageWindow;
-    private ClipboardMonitor? _clipboardMonitor;
     private HotkeyManager? _hotkeyManager;
     private HttpClient? _httpClient;
     private TrayService? _trayService;
@@ -54,7 +53,6 @@ public partial class App : Application
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
             _messageWindow = new MessageWindow();
-            _clipboardMonitor = new ClipboardMonitor(_messageWindow.Handle);
             _hotkeyManager = new HotkeyManager(_messageWindow.Handle);
 
             _httpClient = new HttpClient(new SocketsHttpHandler
@@ -66,7 +64,7 @@ public partial class App : Application
             };
 
             var cache = new TranslationCache(Path.Combine(ConfigService.LocalDataDirectory, "cache", "cache.json"));
-            var capture = new TextCaptureService(_clipboardMonitor);
+            var capture = new TextCaptureService();
 
             _trayService = new TrayService(ShowInputFromTray, ShowSettingsFromTray, ExitApplication);
             _trayService.Initialize();
@@ -103,7 +101,6 @@ public partial class App : Application
         }
 
         _hotkeyManager?.Dispose();
-        _clipboardMonitor?.Dispose();
 
         try
         {

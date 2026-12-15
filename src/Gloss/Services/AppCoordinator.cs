@@ -31,6 +31,7 @@ public sealed class AppCoordinator : IDisposable
     private ResultViewModel? _resultViewModel;
     private SettingsWindow? _settingsWindow;
     private SettingsViewModel? _settingsViewModel;
+    private bool _handlingHotkey;
 
     public AppCoordinator(
         ConfigService configService,
@@ -166,17 +167,25 @@ public sealed class AppCoordinator : IDisposable
 
     private async Task HandleHotkeyAsync()
     {
-        CancelActiveTranslation();
-
-        if (!_config.IsConfigured)
+        if (_handlingHotkey)
         {
-            LogService.Info("Hotkey pressed but model provider is not configured; opening settings.");
-            ShowSettings();
+            LogService.Info("Hotkey ignored: previous capture is still running.");
             return;
         }
 
+        _handlingHotkey = true;
         try
         {
+            CancelActiveTranslation();
+
+            if (!_config.IsConfigured)
+            {
+                LogService.Info("Hotkey pressed but model provider is not configured; opening settings.");
+                ShowSettings();
+                return;
+            }
+
+            LogService.Info("Hotkey pressed; capturing selection.");
             var result = await _capture.CaptureAsync();
             if (result != null && !string.IsNullOrWhiteSpace(result.Text))
             {
@@ -191,6 +200,10 @@ public sealed class AppCoordinator : IDisposable
         catch (Exception ex)
         {
             LogService.Error("Hotkey handling failed", ex);
+        }
+        finally
+        {
+            _handlingHotkey = false;
         }
     }
 

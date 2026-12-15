@@ -10,6 +10,67 @@ public static class ClipboardHelper
     private const int RetryCount = 6;
     private const int RetryDelayMs = 20;
 
+    /// <summary>
+    /// Reads Unicode text from the clipboard once without long retries. Uses the raw Win32 clipboard first
+    /// (fast, no OLE marshaling) and falls back to the WPF clipboard for less common formats.
+    /// </summary>
+    public static string? TryReadText()
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            if (NativeMethods.OpenClipboard(IntPtr.Zero))
+            {
+                try
+                {
+                    if (NativeMethods.IsClipboardFormatAvailable(NativeMethods.CF_UNICODETEXT))
+                    {
+                        var handle = NativeMethods.GetClipboardData(NativeMethods.CF_UNICODETEXT);
+                        if (handle != IntPtr.Zero)
+                        {
+                            var pointer = NativeMethods.GlobalLock(handle);
+                            if (pointer != IntPtr.Zero)
+                            {
+                                try
+                                {
+                                    var raw = Marshal.PtrToStringUni(pointer);
+                                    if (!string.IsNullOrEmpty(raw))
+                                    {
+                                        return raw;
+                                    }
+                                }
+                                finally
+                                {
+                                    NativeMethods.GlobalUnlock(handle);
+                                }
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    NativeMethods.CloseClipboard();
+                }
+
+                break;
+            }
+
+            Thread.Sleep(10);
+        }
+
+        try
+        {
+            return Clipboard.ContainsText() ? Clipboard.GetText() : null;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+        catch (ExternalException)
+        {
+            return null;
+        }
+    }
+
     public static string? GetTextWithRetry(int attempts = RetryCount)
     {
         for (var i = 0; i < attempts; i++)
