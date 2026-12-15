@@ -33,12 +33,7 @@
                     <Setter Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
                 </Trigger>
                 <Trigger Property="IsKeyboardFocused" Value="True">
-                    <Setter Property="BorderBrush" Value="Transparent" />
-                    <Setter Property="Effect">
-                        <Setter.Value>
-                            <DropShadowEffect Color="#10B981" BlurRadius="12" ShadowDepth="0" Opacity="0.4" />
-                        </Setter.Value>
-                    </Setter>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
                 </Trigger>
             </Style.Triggers>
         </Style>

@@ -602,8 +602,6 @@
     <!-- ============ TextBox ============ -->
     <ControlTemplate x:Key="LinearTextBoxTemplate" TargetType="{x:Type TextBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
                 <Grid>
@@ -624,23 +622,7 @@
                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
@@ -690,8 +672,6 @@
     <!-- ============ PasswordBox ============ -->
     <ControlTemplate x:Key="LinearPasswordBoxTemplate" TargetType="{x:Type PasswordBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True">
                 <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
@@ -703,23 +683,7 @@
                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Bd" Property="Opacity" Value="0.5" />
@@ -788,8 +752,6 @@
 
     <ControlTemplate x:Key="LinearComboBoxTemplate" TargetType="{x:Type ComboBox}">
         <Grid>
-            <Border x:Name="Ring" Margin="-4" CornerRadius="12" BorderBrush="{DynamicResource FocusRingBrush}"
-                    BorderThickness="3" Opacity="0" IsHitTestVisible="False" />
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" SnapsToDevicePixels="True" />
             <ToggleButton Focusable="False" ClickMode="Press"
@@ -837,23 +799,7 @@
                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource LineStrongBrush}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent" />
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="1" Duration="0:0:0.18" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity"
-                                             To="0" Duration="0:0:0.24" EasingFunction="{StaticResource EaseOut}" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
+                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
             </Trigger>
             <Trigger Property="IsDropDownOpen" Value="True">
                 <Trigger.EnterActions>
