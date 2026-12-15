@@ -4,6 +4,15 @@ using Gloss.Translation;
 
 namespace Gloss.UI.ViewModels;
 
+public sealed class OptionItem
+{
+    public string Value { get; init; } = "";
+    public string Label { get; init; } = "";
+
+    // Used by the ComboBox selection box when no SelectionBoxItemTemplate is available.
+    public override string ToString() => Label;
+}
+
 public partial class InputViewModel : ObservableObject
 {
     private string _targetLanguage = "zh-CN";
