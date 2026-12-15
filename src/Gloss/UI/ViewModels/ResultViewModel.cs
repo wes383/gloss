@@ -19,6 +19,7 @@ public partial class ResultViewModel : ObservableObject
     private int _lastFlushedLength;
     private CancellationTokenSource? _cts;
     private int _runVersion;
+    private int _copyFeedbackVersion;
 
     private string? _lastText;
     private string? _lastLanguage;
@@ -72,6 +73,9 @@ public partial class ResultViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _isOriginalExpanded;
+
+    [ObservableProperty]
+    private string _copyGlyph = "\uE8C8";
 
     public bool ShowLoading => IsLoading && TranslatedText.Length == 0;
 
@@ -168,6 +172,7 @@ public partial class ResultViewModel : ObservableObject
         IsLoading = false;
         IsStreaming = false;
         IsOriginalExpanded = false;
+        CopyGlyph = "\uE8C8";
         SetStatus("");
         OnPropertyChanged(nameof(ShowRegenerate));
     }
@@ -329,7 +334,15 @@ public partial class ResultViewModel : ObservableObject
         if (ClipboardHelper.SetTextWithRetry(TranslatedText))
         {
             SetStatus("Status_Copied");
+            CopyGlyph = "\uE73E";
+            var version = ++_copyFeedbackVersion;
             await Task.Delay(1500);
+            if (version != _copyFeedbackVersion)
+            {
+                return;
+            }
+
+            CopyGlyph = "\uE8C8";
             if (_statusKey == "Status_Copied")
             {
                 SetStatus("model", ModelLabel);

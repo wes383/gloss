@@ -50,7 +50,7 @@
                         <Button Content="{Binding OriginalToggleLabel}" Style="{StaticResource GhostButton}" Height="28" Padding="9,0"
                                 Command="{Binding ToggleOriginalCommand}" Margin="0,0,4,0" />
                         <Button Style="{StaticResource IconButton}" Command="{Binding CopyCommand}">
-                            <TextBlock Text="&#xE8C8;" Style="{StaticResource IconGlyph}" />
+                            <TextBlock Text="{Binding CopyGlyph}" Style="{StaticResource IconGlyph}" />
                         </Button>
                         <Button Style="{StaticResource IconButton}" Click="Close_Click">
                             <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />
