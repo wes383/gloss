@@ -20,6 +20,7 @@ public partial class TrayMenuWindow : Window
     private IntPtr _mouseHook;
     private int _visibilityVersion;
     private int _motionVersion;
+    private long _ignoreDeactivateUntil;
 
     public TrayMenuWindow(Action showInput, Action showSettings, Action exit)
     {
@@ -27,12 +28,22 @@ public partial class TrayMenuWindow : Window
         _showInput = showInput;
         _showSettings = showSettings;
         _exit = exit;
-        Deactivated += (_, _) => HideMenu();
+        Deactivated += (_, _) =>
+        {
+            // Showing the menu can briefly bounce activation before ForceForeground settles it.
+            if (Environment.TickCount64 < _ignoreDeactivateUntil)
+            {
+                return;
+            }
+
+            HideMenu();
+        };
     }
 
     public void ShowAtCursor()
     {
         _visibilityVersion++;
+        _ignoreDeactivateUntil = Environment.TickCount64 + 350;
         var animate = !IsVisible || Opacity < 1;
         var version = ++_motionVersion;
 
@@ -101,10 +112,10 @@ public partial class TrayMenuWindow : Window
     private void HideMenu()
     {
         _visibilityVersion++;
-        _motionVersion++;
+        var version = ++_motionVersion;
         UninstallOutsideClickHook();
         Motion.Reset(MenuRoot);
-        Hide();
+        Motion.HideCleared(this, MenuRoot, () => version == _motionVersion, Hide);
     }
 
     private void InstallOutsideClickHook()

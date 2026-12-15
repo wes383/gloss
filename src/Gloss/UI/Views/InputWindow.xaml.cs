@@ -110,9 +110,9 @@ public partial class InputWindow : Window
 
     private void HideImmediate()
     {
-        _motionVersion++;
+        var version = ++_motionVersion;
         Motion.Reset(RootGrid);
-        Hide();
+        Motion.HideCleared(this, RootGrid, () => version == _motionVersion, Hide);
     }
 
     private void HideAnimated()

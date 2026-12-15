@@ -134,9 +134,9 @@ public partial class ResultWindow : Window
 
     private void HideImmediate()
     {
-        _motionVersion++;
+        var version = ++_motionVersion;
         Motion.Reset(RootGrid);
-        Hide();
+        Motion.HideCleared(this, RootGrid, () => version == _motionVersion, Hide);
     }
 
     public void ForceClose()

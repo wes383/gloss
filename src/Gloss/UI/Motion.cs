@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace Gloss.UI;
 
@@ -107,6 +108,32 @@ public static class Motion
         scaleTransform.ScaleY = 1;
         translate.X = 0;
         translate.Y = 0;
+    }
+
+    /// <summary>
+    /// Clears a layered window's surface before hiding it. Windows keeps the last presented frame of a
+    /// hidden layered window, so a plain Show() would flash that stale frame before the new one arrives.
+    /// The actual Hide is deferred a couple of frames so the transparent frame is presented first.
+    /// </summary>
+    public static void HideCleared(Window window, FrameworkElement root, Func<bool> isCurrent, Action hide, int delayMs = 50)
+    {
+        window.Opacity = 0;
+        root.Opacity = 0;
+
+        // Background priority runs after the render pass has submitted the cleared frame.
+        var timer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(delayMs),
+        };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (isCurrent() && window.IsVisible)
+            {
+                hide();
+            }
+        };
+        timer.Start();
     }
 
     /// <summary>Fades and slides a panel in from the right, used when switching settings sections.</summary>
