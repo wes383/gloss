@@ -45,8 +45,6 @@
                         <Border Style="{StaticResource PillBadge}">
                             <TextBlock Text="{Binding RouteText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                         </Border>
-                        <TextBlock Text="{Binding ModelLabel}" Style="{StaticResource CaptionText}" Margin="9,0,0,0"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="180" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{Binding OriginalToggleLabel}" Style="{StaticResource GhostButton}" Height="28" Padding="9,0"

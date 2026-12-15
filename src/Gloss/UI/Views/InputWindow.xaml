@@ -33,11 +33,8 @@
                         <TextBlock Text="{Binding [Input_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource WindowTitleText}"
                                    VerticalAlignment="Center" />
                         <Border Width="1" Height="14" Background="{DynamicResource LineBrush}" Margin="12,0" VerticalAlignment="Center" />
-                        <ComboBox Width="136" Height="30"
-                                  ItemsSource="{Binding Languages}"
-                                  DisplayMemberPath="Label"
-                                  SelectedValuePath="Value"
-                                  SelectedValue="{Binding SelectedLanguage, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding LanguageLabel}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
                     <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="Close_Click">
                         <TextBlock Text="&#xE711;" Style="{StaticResource IconGlyph}" />

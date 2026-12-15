@@ -180,7 +180,8 @@ public sealed class AppCoordinator : IDisposable
             var result = await _capture.CaptureAsync();
             if (result != null && !string.IsNullOrWhiteSpace(result.Text))
             {
-                await TranslateAndShowAsync(result.Text, _config.TargetLanguage);
+                var target = _config.BilingualEnabled ? PromptBuilder.AutoBilingual : _config.TargetLanguage;
+                await TranslateAndShowAsync(result.Text, target);
             }
             else
             {
