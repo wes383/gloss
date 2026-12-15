@@ -76,7 +76,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["General_ThemeTitle"] = "主题",
         ["General_ThemeDesc"] = "跟随系统或固定深色 / 浅色",
         ["General_LanguageTitle"] = "界面语言",
-        ["General_LanguageDesc"] = "切换界面文字，保存后生效",
+        ["General_LanguageDesc"] = "切换界面文字，立即生效",
 
         ["Theme_System"] = "跟随系统",
         ["Theme_Dark"] = "深色",
@@ -206,7 +206,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["General_ThemeTitle"] = "Theme",
         ["General_ThemeDesc"] = "Follow the system, or force dark / light",
         ["General_LanguageTitle"] = "Interface language",
-        ["General_LanguageDesc"] = "Switch UI text; applies after saving",
+        ["General_LanguageDesc"] = "Switch UI text; applies immediately",
 
         ["Theme_System"] = "System",
         ["Theme_Dark"] = "Dark",
