@@ -257,6 +257,8 @@ public sealed class AppCoordinator : IDisposable
             return Task.CompletedTask;
         }
 
+        targetLanguage = PromptBuilder.ResolveTargetLanguage(text, targetLanguage);
+
         var maxLength = Math.Max(100, _config.MaxTextLength);
         var truncated = false;
         if (text.Length > maxLength)
