@@ -24,7 +24,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Height" Value="34" />
-            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Padding" Value="12,0" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -90,38 +90,18 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <Style x:Key="TrayMenuIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Width" Value="24" />
-        </Style>
     </Window.Resources>
 
     <Border x:Name="MenuRoot" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineStrongBrush}"
             BorderThickness="1" CornerRadius="12" Padding="6" MinWidth="196">
         <StackPanel>
-            <Button Style="{StaticResource TrayMenuItem}" Click="Input_Click">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE70F;" Style="{StaticResource TrayMenuIcon}" />
-                    <TextBlock Text="{Binding [Tray_Input], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
-            <Button Style="{StaticResource TrayMenuItem}" Click="Settings_Click">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE713;" Style="{StaticResource TrayMenuIcon}" />
-                    <TextBlock Text="{Binding [Tray_Settings], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
+            <Button Style="{StaticResource TrayMenuItem}" Click="Input_Click"
+                    Content="{Binding [Tray_Input], Source={x:Static loc:Loc.Instance}}" />
+            <Button Style="{StaticResource TrayMenuItem}" Click="Settings_Click"
+                    Content="{Binding [Tray_Settings], Source={x:Static loc:Loc.Instance}}" />
             <Border Height="1" Background="{DynamicResource LineBrush}" Margin="6,5" />
-            <Button Style="{StaticResource TrayMenuItem}" Click="Exit_Click">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE7E8;" Style="{StaticResource TrayMenuIcon}" />
-                    <TextBlock Text="{Binding [Tray_Exit], Source={x:Static loc:Loc.Instance}}" VerticalAlignment="Center" />
-                </StackPanel>
-            </Button>
+            <Button Style="{StaticResource TrayMenuItem}" Click="Exit_Click"
+                    Content="{Binding [Tray_Exit], Source={x:Static loc:Loc.Instance}}" />
         </StackPanel>
     </Border>
 </Window>
