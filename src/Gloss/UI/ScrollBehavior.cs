@@ -1,29 +1,28 @@
 using System;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace Gloss.UI;
 
 /// <summary>
 /// Adds eased wheel scrolling to a ScrollViewer. Intended for pixel-based scrolling
 /// (<c>CanContentScroll=False</c>) so the last item lands flush against the viewport.
+/// Uses a single per-frame interpolation loop instead of restarting an animation for every
+/// wheel event, which keeps high-frequency touchpad input smooth.
 /// </summary>
 public static class ScrollBehavior
 {
+    private static readonly ConditionalWeakTable<ScrollViewer, ScrollState> States = new();
+
     public static readonly DependencyProperty SmoothWheelProperty = DependencyProperty.RegisterAttached(
         "SmoothWheel",
         typeof(bool),
         typeof(ScrollBehavior),
         new PropertyMetadata(false, OnSmoothWheelChanged));
-
-    private static readonly DependencyProperty AnimatedOffsetProperty = DependencyProperty.RegisterAttached(
-        "AnimatedOffset",
-        typeof(double),
-        typeof(ScrollBehavior),
-        new PropertyMetadata(0.0, OnAnimatedOffsetChanged));
 
     public static bool GetSmoothWheel(DependencyObject obj) => (bool)obj.GetValue(SmoothWheelProperty);
 
@@ -32,28 +31,45 @@ public static class ScrollBehavior
     /// <summary>Wheel step in pixels, scaled to roughly a quarter of the viewport.</summary>
     internal static double GetStep(ScrollViewer viewer) => Math.Max(48.0, viewer.ViewportHeight * 0.26);
 
-    /// <summary>Scrolls by a pixel delta (positive scrolls down) with an eased animation.</summary>
-    internal static void ScrollBy(ScrollViewer viewer, double delta)
+    /// <summary>Applies a raw mouse-wheel delta (120 per notch) to the viewer.</summary>
+    internal static void ApplyWheel(ScrollViewer viewer, int delta)
     {
-        if (viewer.ScrollableHeight <= 0 || Math.Abs(delta) < 0.01)
+        if (delta == 0 || viewer.ScrollableHeight <= 0)
         {
             return;
         }
 
-        var current = viewer.VerticalOffset;
-        var target = Math.Clamp(current + delta, 0, viewer.ScrollableHeight);
-        if (Math.Abs(target - current) < 0.01)
+        var notches = delta / 120.0;
+        if (viewer.CanContentScroll)
+        {
+            var lines = SystemParameters.WheelScrollLines;
+            var step = lines > 0 ? lines : Math.Max(1, viewer.ViewportHeight - 1);
+            var target = Math.Clamp(viewer.VerticalOffset - notches * step, 0, viewer.ScrollableHeight);
+            viewer.ScrollToVerticalOffset(target);
+            return;
+        }
+
+        ScrollByPixels(viewer, -notches * GetStep(viewer));
+    }
+
+    /// <summary>Stops any in-flight smooth scroll (for example when a dropdown closes).</summary>
+    internal static void Cancel(ScrollViewer viewer)
+    {
+        if (States.TryGetValue(viewer, out var state))
+        {
+            state.Stop();
+        }
+    }
+
+    /// <summary>Queues a pixel delta (positive scrolls down); the target accumulates across events.</summary>
+    private static void ScrollByPixels(ScrollViewer viewer, double delta)
+    {
+        if (Math.Abs(delta) < 0.001)
         {
             return;
         }
 
-        // Persist the pre-animation offset as the base value so replacing an in-flight animation never snaps back.
-        viewer.SetCurrentValue(AnimatedOffsetProperty, current);
-        viewer.BeginAnimation(AnimatedOffsetProperty, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(190))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            FillBehavior = FillBehavior.HoldEnd,
-        });
+        States.GetValue(viewer, static v => new ScrollState(v)).Add(delta);
     }
 
     private static void OnSmoothWheelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -70,6 +86,7 @@ public static class ScrollBehavior
         else
         {
             viewer.PreviewMouseWheel -= OnPreviewMouseWheel;
+            Cancel(viewer);
         }
     }
 
@@ -85,7 +102,7 @@ public static class ScrollBehavior
         if (inner != null)
         {
             e.Handled = true;
-            ScrollViewerByWheel(inner, e.Delta);
+            ApplyWheel(inner, e.Delta);
             return;
         }
 
@@ -95,22 +112,7 @@ public static class ScrollBehavior
         }
 
         e.Handled = true;
-        ScrollViewerByWheel(viewer, e.Delta);
-    }
-
-    private static void ScrollViewerByWheel(ScrollViewer viewer, int delta)
-    {
-        var notches = delta / 120.0;
-        if (viewer.CanContentScroll)
-        {
-            var lines = SystemParameters.WheelScrollLines;
-            var step = lines > 0 ? lines : Math.Max(1, viewer.ViewportHeight - 1);
-            var target = Math.Clamp(viewer.VerticalOffset - notches * step, 0, viewer.ScrollableHeight);
-            viewer.ScrollToVerticalOffset(target);
-            return;
-        }
-
-        ScrollBy(viewer, -notches * GetStep(viewer));
+        ApplyWheel(viewer, e.Delta);
     }
 
     private static ScrollViewer? FindInnerScrollable(DependencyObject? source, ScrollViewer boundary)
@@ -131,11 +133,87 @@ public static class ScrollBehavior
         return null;
     }
 
-    private static void OnAnimatedOffsetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    /// <summary>
+    /// Frame-driven exponential follow toward a continuously updated target. Input events only move the
+    /// target, so dense touchpad wheel events never restart or interrupt the animation.
+    /// </summary>
+    private sealed class ScrollState
     {
-        if (d is ScrollViewer viewer)
+        private const double TimeConstantSeconds = 0.05;
+        private const double SettleDistance = 0.35;
+
+        private readonly ScrollViewer _viewer;
+        private long _lastTimestamp;
+        private bool _running;
+        private double _current;
+        private double _target;
+
+        public ScrollState(ScrollViewer viewer)
         {
-            viewer.ScrollToVerticalOffset((double)e.NewValue);
+            _viewer = viewer;
+        }
+
+        public void Add(double delta)
+        {
+            if (!_running)
+            {
+                _current = _viewer.VerticalOffset;
+                _target = _current;
+            }
+
+            _target = Math.Clamp(_target + delta, 0, _viewer.ScrollableHeight);
+            if (!_running)
+            {
+                _running = true;
+                _lastTimestamp = Stopwatch.GetTimestamp();
+                CompositionTarget.Rendering += OnRendering;
+            }
+        }
+
+        public void Stop()
+        {
+            if (!_running)
+            {
+                return;
+            }
+
+            _running = false;
+            CompositionTarget.Rendering -= OnRendering;
+        }
+
+        private void OnRendering(object? sender, EventArgs e)
+        {
+            if (!_viewer.IsVisible || _viewer.ScrollableHeight <= 0)
+            {
+                Stop();
+                return;
+            }
+
+            var now = Stopwatch.GetTimestamp();
+            var dt = (now - _lastTimestamp) / (double)Stopwatch.Frequency;
+            _lastTimestamp = now;
+            if (dt <= 0)
+            {
+                return;
+            }
+
+            if (dt > 0.05)
+            {
+                dt = 0.05;
+            }
+
+            var diff = _target - _current;
+            if (Math.Abs(diff) <= SettleDistance)
+            {
+                _current = _target;
+                _viewer.ScrollToVerticalOffset(_current);
+                Stop();
+                return;
+            }
+
+            var factor = 1.0 - Math.Exp(-dt / TimeConstantSeconds);
+            _current += diff * factor;
+            _viewer.ScrollToVerticalOffset(_current);
         }
     }
 }

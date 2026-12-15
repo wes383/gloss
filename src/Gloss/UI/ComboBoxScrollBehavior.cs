@@ -97,6 +97,7 @@ public static class ComboBoxScrollBehavior
         if (combo.GetValue(HookStateProperty) is WheelHook hook)
         {
             hook.Window.PreviewMouseWheel -= hook.Handler;
+            ScrollBehavior.Cancel(hook.Viewer);
             combo.SetValue(HookStateProperty, null);
         }
     }
@@ -162,8 +163,7 @@ public static class ComboBoxScrollBehavior
                 }
 
                 args.Handled = true;
-                var notches = args.Delta / 120.0;
-                ScrollBehavior.ScrollBy(Viewer, -notches * ScrollBehavior.GetStep(Viewer));
+                ScrollBehavior.ApplyWheel(Viewer, args.Delta);
             };
         }
 
