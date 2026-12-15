@@ -312,7 +312,14 @@ public sealed class Loc : INotifyPropertyChanged
         }
 
         CurrentLanguage = normalized;
-        Instance.PropertyChanged?.Invoke(Instance, new PropertyChangedEventArgs("Item[]"));
+        var handler = Instance.PropertyChanged;
+        if (handler != null)
+        {
+            // "Item[]" notifies indexer bindings; the empty name covers bindings that expect a full refresh.
+            handler(Instance, new PropertyChangedEventArgs("Item[]"));
+            handler(Instance, new PropertyChangedEventArgs(string.Empty));
+        }
+
         LanguageChanged?.Invoke();
     }
 

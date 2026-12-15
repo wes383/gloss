@@ -126,10 +126,7 @@ public sealed class AppCoordinator : IDisposable
 
         var previous = _config;
         _config = newConfig;
-        if (!string.Equals(previous.UiLanguage, newConfig.UiLanguage, StringComparison.Ordinal))
-        {
-            Loc.SetLanguage(_config.UiLanguage);
-        }
+        Loc.SetLanguage(_config.UiLanguage);
 
         if (!string.Equals(previous.Theme, newConfig.Theme, StringComparison.Ordinal))
         {

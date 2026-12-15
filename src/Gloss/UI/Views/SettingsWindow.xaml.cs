@@ -164,6 +164,14 @@ public partial class SettingsWindow : Window
         await _viewModel.TestConnectionAsync();
     }
 
+    private void UiLanguageBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (UiLanguageBox.SelectedItem is OptionItem item && _viewModel.UiLanguage != item.Value)
+        {
+            _viewModel.UiLanguage = item.Value;
+        }
+    }
+
     private void SaveModel_Click(object sender, RoutedEventArgs e)
     {
         _viewModel.ApiKey = ApiKeyBox.Password;

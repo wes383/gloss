@@ -189,9 +189,9 @@
                                                     <TextBlock Text="{Binding [General_LanguageTitle], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowTitle}" />
                                                     <TextBlock Text="{Binding [General_LanguageDesc], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource SettingRowDesc}" />
                                                 </StackPanel>
-                                                <ComboBox Grid.Column="1" Width="128" Height="32" VerticalAlignment="Center"
+                                                <ComboBox x:Name="UiLanguageBox" Grid.Column="1" Width="128" Height="32" VerticalAlignment="Center"
                                                           ItemsSource="{Binding UiLanguageOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                                          SelectedValue="{Binding UiLanguage, Mode=TwoWay}" />
+                                                          SelectedValue="{Binding UiLanguage, Mode=TwoWay}" SelectionChanged="UiLanguageBox_SelectionChanged" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
