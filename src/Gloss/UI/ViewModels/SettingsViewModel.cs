@@ -133,15 +133,12 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _cacheInfo = "";
 
-    public bool IsOllama => SelectedProvider == "ollama";
-
     public bool IsOpenAi => SelectedProvider == "openai";
 
     public bool CanTest => !IsTesting;
 
     partial void OnSelectedProviderChanged(string value)
     {
-        OnPropertyChanged(nameof(IsOllama));
         OnPropertyChanged(nameof(IsOpenAi));
         if (value == "ollama" && string.IsNullOrWhiteSpace(BaseUrl))
         {

@@ -218,9 +218,6 @@
                                             <PasswordBox x:Name="ApiKeyBox" PasswordChanged="ApiKeyBox_PasswordChanged" />
                                             <TextBlock Text="{Binding [Model_ApiKeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
                                                        Margin="0,8,0,0" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding [Model_OllamaHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
-                                                       Margin="0,8,0,0" TextWrapping="Wrap"
-                                                       Visibility="{Binding IsOllama, Converter={StaticResource BoolToVis}}" />
 
                                             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                                 <Button Content="{Binding [Model_TestButton], Source={x:Static loc:Loc.Instance}}"
