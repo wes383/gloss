@@ -1,7 +1,9 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
+using Gloss.Interop;
 using Gloss.Services;
 using Gloss.UI;
 using Drawing = System.Drawing;
@@ -14,6 +16,9 @@ public partial class TrayMenuWindow : Window
     private readonly Action _showInput;
     private readonly Action _showSettings;
     private readonly Action _exit;
+    private NativeMethods.LowLevelMouseProc? _mouseProc;
+    private IntPtr _mouseHook;
+    private int _visibilityVersion;
 
     public TrayMenuWindow(Action showInput, Action showSettings, Action exit)
     {
@@ -26,6 +31,7 @@ public partial class TrayMenuWindow : Window
 
     public void ShowAtCursor()
     {
+        _visibilityVersion++;
         var animate = !IsVisible;
         if (animate)
         {
@@ -38,6 +44,7 @@ public partial class TrayMenuWindow : Window
         }
 
         UpdateLayout();
+        InstallOutsideClickHook();
 
         var position = Forms.Cursor.Position;
         var screen = Forms.Screen.FromPoint(new Drawing.Point(position.X, position.Y));
@@ -73,14 +80,102 @@ public partial class TrayMenuWindow : Window
 
     public void ForceClose()
     {
+        UninstallOutsideClickHook();
         Motion.Reset(MenuRoot);
         Close();
     }
 
     private void HideMenu()
     {
+        _visibilityVersion++;
+        UninstallOutsideClickHook();
         Motion.Reset(MenuRoot);
         Hide();
+    }
+
+    private void InstallOutsideClickHook()
+    {
+        if (_mouseHook != IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            _mouseProc = MouseHookProc;
+            _mouseHook = NativeMethods.SetWindowsHookEx(
+                NativeMethods.WH_MOUSE_LL,
+                _mouseProc,
+                NativeMethods.GetModuleHandle(null),
+                0);
+            if (_mouseHook == IntPtr.Zero)
+            {
+                _mouseProc = null;
+                LogService.Warn("Failed to install mouse hook for tray menu outside-click detection.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _mouseProc = null;
+            _mouseHook = IntPtr.Zero;
+            LogService.Warn("Failed to install mouse hook: " + ex.Message);
+        }
+    }
+
+    private void UninstallOutsideClickHook()
+    {
+        if (_mouseHook == IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            NativeMethods.UnhookWindowsHookEx(_mouseHook);
+        }
+        catch (Exception ex)
+        {
+            LogService.Warn("Failed to uninstall mouse hook: " + ex.Message);
+        }
+
+        _mouseHook = IntPtr.Zero;
+        _mouseProc = null;
+    }
+
+    private IntPtr MouseHookProc(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && IsVisible && IsPointerDown(wParam.ToInt32()) && IsCursorOutsideWindow())
+        {
+            var version = _visibilityVersion;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (version == _visibilityVersion)
+                {
+                    HideMenu();
+                }
+            }));
+        }
+
+        return NativeMethods.CallNextHookEx(_mouseHook, nCode, wParam, lParam);
+    }
+
+    private static bool IsPointerDown(int message)
+    {
+        return message == NativeMethods.WM_LBUTTONDOWN
+            || message == NativeMethods.WM_RBUTTONDOWN
+            || message == NativeMethods.WM_MBUTTONDOWN
+            || message == NativeMethods.WM_XBUTTONDOWN;
+    }
+
+    private bool IsCursorOutsideWindow()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || !NativeMethods.GetCursorPos(out var cursor) || !NativeMethods.GetWindowRect(hwnd, out var rect))
+        {
+            return false;
+        }
+
+        return cursor.X < rect.Left || cursor.X >= rect.Right || cursor.Y < rect.Top || cursor.Y >= rect.Bottom;
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
