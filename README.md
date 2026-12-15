@@ -22,10 +22,3 @@ A lightweight tray-resident translation tool for Windows. Select text and press 
 dotnet build src/Gloss
 dotnet run --project src/Gloss
 ```
-
-## Usage
-
-1. Launch Gloss; it runs in the system tray. On first run, configure the provider, BaseUrl, Model, and API key in Settings.
-2. Select text in any app and press `Ctrl+Alt+T` (default hotkey) to see the translation.
-3. With no selection, press the hotkey to open the input window; press `Enter` to translate.
-4. Right-click the tray icon to open the input window, settings, or exit.
