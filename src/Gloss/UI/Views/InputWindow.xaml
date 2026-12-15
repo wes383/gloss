@@ -26,7 +26,7 @@
         <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="Transparent" Padding="20,16,20,16">
             <StackPanel>
                 <!-- Header -->
-                <Grid MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />

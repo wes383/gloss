@@ -80,7 +80,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Title bar -->
-                <Grid Grid.Row="0" Margin="20,0,12,0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid Grid.Row="0" Margin="20,0,12,0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                     <TextBlock Text="{Binding [Settings_Title], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource WindowTitleText}" VerticalAlignment="Center" />
                     <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource IconButton}" Click="Close_Click"
                             ToolTip="{Binding [Common_Close], Source={x:Static loc:Loc.Instance}}">
