@@ -100,7 +100,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Model_TestButton"] = "测试连接",
         ["Model_Testing"] = "正在测试连接…",
         ["Model_TestOk"] = "连接成功，模型可用。",
-        ["Model_SaveOk"] = "模型配置已保存。",
         ["Model_TestTimeout"] = "连接超时，请检查网络或确认本地模型服务已启动。",
         ["Model_TestFailed"] = "测试失败：{0}",
 
@@ -231,7 +230,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["Model_TestButton"] = "Test connection",
         ["Model_Testing"] = "Testing connection…",
         ["Model_TestOk"] = "Connection succeeded. Model is ready.",
-        ["Model_SaveOk"] = "Model settings saved.",
         ["Model_TestTimeout"] = "Connection timed out. Check your network or make sure the local model service is running.",
         ["Model_TestFailed"] = "Test failed: {0}",
 

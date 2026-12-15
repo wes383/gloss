@@ -172,10 +172,12 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private void SaveModel_Click(object sender, RoutedEventArgs e)
+    private void ApiKeyBox_PasswordChanged(object sender, RoutedEventArgs e)
     {
-        _viewModel.ApiKey = ApiKeyBox.Password;
-        _viewModel.SaveModel();
+        if (_viewModel.ApiKey != ApiKeyBox.Password)
+        {
+            _viewModel.ApiKey = ApiKeyBox.Password;
+        }
     }
 
     private void HotkeyBox_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

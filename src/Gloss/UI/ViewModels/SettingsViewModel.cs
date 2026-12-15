@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Gloss.Config;
@@ -17,6 +18,7 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly HttpClient _http;
     private readonly TranslationCache _cache;
+    private readonly DispatcherTimer _modelSaveTimer;
     private HotkeyGesture _gesture = HotkeyGesture.Default;
     private bool _hotkeyPromptActive;
     private bool _loading;
@@ -50,6 +52,15 @@ public partial class SettingsViewModel : ObservableObject
     {
         _http = http;
         _cache = cache;
+        _modelSaveTimer = new DispatcherTimer(DispatcherPriority.Background)
+        {
+            Interval = TimeSpan.FromMilliseconds(450),
+        };
+        _modelSaveTimer.Tick += (_, _) =>
+        {
+            _modelSaveTimer.Stop();
+            ApplyModelIfValid();
+        };
         RefreshLocalizedOptions();
         Loc.LanguageChanged += OnLanguageChanged;
     }
@@ -130,13 +141,26 @@ public partial class SettingsViewModel : ObservableObject
         }
 
         ClearTestStatus();
+        ScheduleModelSave();
     }
 
-    partial void OnBaseUrlChanged(string value) => ClearTestStatus();
+    partial void OnBaseUrlChanged(string value)
+    {
+        ClearTestStatus();
+        ScheduleModelSave();
+    }
 
-    partial void OnModelChanged(string value) => ClearTestStatus();
+    partial void OnModelChanged(string value)
+    {
+        ClearTestStatus();
+        ScheduleModelSave();
+    }
 
-    partial void OnApiKeyChanged(string value) => ClearTestStatus();
+    partial void OnApiKeyChanged(string value)
+    {
+        ClearTestStatus();
+        ScheduleModelSave();
+    }
 
     partial void OnIsTestingChanged(bool value) => OnPropertyChanged(nameof(CanTest));
 
@@ -317,30 +341,6 @@ public partial class SettingsViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Validates and applies the connection fields edited in the model panel.</summary>
-    public bool SaveModel()
-    {
-        if (!TryBuildConfig(out var config, out var error))
-        {
-            SetValidationError(error);
-            return false;
-        }
-
-        var handler = ApplyHandler;
-        if (handler != null && !handler(config))
-        {
-            SetValidationError(Loc.Get("Validation_HotkeyFailed"));
-            return false;
-        }
-
-        _current = config;
-        ClearValidationError();
-        ClearTestStatus();
-        TestOk = true;
-        TestStatus = Loc.Get("Model_SaveOk");
-        return true;
-    }
-
     public async Task TestConnectionAsync()
     {
         if (IsTesting)
@@ -418,6 +418,32 @@ public partial class SettingsViewModel : ObservableObject
     {
         _cache.Clear();
         CacheInfo = Loc.Get("Translate_CacheCleared");
+    }
+
+    private void ScheduleModelSave()
+    {
+        if (_loading || _current == null)
+        {
+            return;
+        }
+
+        _modelSaveTimer.Stop();
+        _modelSaveTimer.Start();
+    }
+
+    /// <summary>Applies model fields as soon as the connection settings become valid; partial edits are ignored.</summary>
+    private void ApplyModelIfValid()
+    {
+        if (_loading || _current == null || !TryBuildConfig(out var config, out _))
+        {
+            return;
+        }
+
+        var handler = ApplyHandler;
+        if (handler == null || handler(config))
+        {
+            _current = config;
+        }
     }
 
     private void ApplySetting(Action<AppConfig> mutate)

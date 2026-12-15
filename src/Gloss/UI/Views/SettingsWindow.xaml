@@ -219,7 +219,7 @@
                                                      Tag="{Binding [Model_ModelPlaceholder], Source={x:Static loc:Loc.Instance}}" />
 
                                             <TextBlock Text="{Binding [Model_ApiKeyLabel], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource FieldLabelText}" Margin="0,14,0,6" />
-                                            <PasswordBox x:Name="ApiKeyBox" />
+                                            <PasswordBox x:Name="ApiKeyBox" PasswordChanged="ApiKeyBox_PasswordChanged" />
                                             <TextBlock Text="{Binding [Model_ApiKeyHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
                                                        Margin="0,8,0,0" TextWrapping="Wrap" />
                                             <TextBlock Text="{Binding [Model_OllamaHint], Source={x:Static loc:Loc.Instance}}" Style="{StaticResource CaptionText}"
@@ -229,10 +229,8 @@
                                             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                                 <Button Content="{Binding [Model_TestButton], Source={x:Static loc:Loc.Instance}}"
                                                         Style="{StaticResource SecondaryButton}" Click="Test_Click" IsEnabled="{Binding CanTest}" />
-                                                <Button Content="{Binding [Common_Save], Source={x:Static loc:Loc.Instance}}"
-                                                        Style="{StaticResource PrimaryButton}" Click="SaveModel_Click" Margin="8,0,0,0" />
                                                 <TextBlock Text="{Binding TestStatus}" Style="{StaticResource TestStatusText}"
-                                                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="210" />
+                                                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="320" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
