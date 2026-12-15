@@ -64,6 +64,9 @@ public partial class ResultWindow : Window
 
         if (!IsVisible)
         {
+            // Pre-position using the measured content height so the first frame does not appear at a stale spot.
+            RootGrid.Measure(new Size(Width, double.PositiveInfinity));
+            ForegroundHelper.PositionNearCursor(this, Width, RootGrid.DesiredSize.Height);
             Show();
         }
 

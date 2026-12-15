@@ -279,8 +279,10 @@ public sealed class AppCoordinator : IDisposable
         EnsureResultWindow();
         var provider = new OpenAiCompatibleProvider(_http, config);
         _resultViewModel!.Setup(text, targetLanguage, provider, truncated);
+        // Start the run first so the loading row is part of the initial layout pass that sizes the window.
+        var run = _resultViewModel.RunAsync(targetLanguage, provider, config, _cache);
         _resultWindow!.ShowResult();
-        _ = _resultViewModel.RunAsync(targetLanguage, provider, config, _cache);
+        _ = run;
         return Task.CompletedTask;
     }
 }
