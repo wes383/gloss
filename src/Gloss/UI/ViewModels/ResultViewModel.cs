@@ -371,23 +371,10 @@ public partial class ResultViewModel : ObservableObject
             return PromptBuilder.Build(config.PromptTemplate, targetLanguage);
         }
 
-        // The caller already resolved the target to the opposite side of the pair.
-        var a = config.BilingualLanguageA;
-        var b = config.BilingualLanguageB;
-        string? source = null;
-        if (string.Equals(targetLanguage, a, StringComparison.OrdinalIgnoreCase))
-        {
-            source = b;
-        }
-        else if (string.Equals(targetLanguage, b, StringComparison.OrdinalIgnoreCase))
-        {
-            source = a;
-        }
-
         var template = string.IsNullOrWhiteSpace(config.BilingualPromptTemplate)
             ? AppConfig.DefaultBilingualPromptTemplate
             : config.BilingualPromptTemplate;
-        return PromptBuilder.Build(template, targetLanguage, a, b, source);
+        return PromptBuilder.Build(template, targetLanguage, config.BilingualLanguageA, config.BilingualLanguageB);
     }
 
     private void Flush()

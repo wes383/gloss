@@ -83,6 +83,16 @@ public sealed class ConfigService
             config.BilingualPromptTemplate = AppConfig.DefaultBilingualPromptTemplate;
         }
 
+        if (!Translation.PromptBuilder.IsTemplateValid(config.PromptTemplate, false, out _))
+        {
+            config.PromptTemplate = AppConfig.DefaultPromptTemplate;
+        }
+
+        if (!Translation.PromptBuilder.IsTemplateValid(config.BilingualPromptTemplate, true, out _))
+        {
+            config.BilingualPromptTemplate = AppConfig.DefaultBilingualPromptTemplate;
+        }
+
         if (config.MaxTextLength < 100)
         {
             config.MaxTextLength = 4000;

@@ -196,12 +196,26 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnPromptTemplateChanged(string value)
     {
+        if (!_loading && !PromptBuilder.IsTemplateValid(value, false, out _))
+        {
+            SetValidationError(Loc.Get("Validation_PromptPlaceholderSingle"));
+            OnPropertyChanged(nameof(ActivePromptTemplate));
+            return;
+        }
+
         ApplySetting(c => c.PromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultPromptTemplate : value);
         OnPropertyChanged(nameof(ActivePromptTemplate));
     }
 
     partial void OnBilingualPromptTemplateChanged(string value)
     {
+        if (!_loading && !PromptBuilder.IsTemplateValid(value, true, out _))
+        {
+            SetValidationError(Loc.Get("Validation_PromptPlaceholderBilingual"));
+            OnPropertyChanged(nameof(ActivePromptTemplate));
+            return;
+        }
+
         ApplySetting(c => c.BilingualPromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultBilingualPromptTemplate : value);
         OnPropertyChanged(nameof(ActivePromptTemplate));
     }
@@ -332,6 +346,18 @@ public partial class SettingsViewModel : ObservableObject
     {
         config = (_current ?? new AppConfig()).Clone();
         error = "";
+
+        if (!PromptBuilder.IsTemplateValid(PromptTemplate, false, out _))
+        {
+            error = Loc.Get("Validation_PromptPlaceholderSingle");
+            return false;
+        }
+
+        if (!PromptBuilder.IsTemplateValid(BilingualPromptTemplate, true, out _))
+        {
+            error = Loc.Get("Validation_PromptPlaceholderBilingual");
+            return false;
+        }
 
         if (string.IsNullOrWhiteSpace(SelectedProvider))
         {

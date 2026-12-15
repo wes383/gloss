@@ -88,20 +88,43 @@ public static class PromptBuilder
         return sourceIsB ? a : b;
     }
 
+    /// <summary>
+    /// Single-target mode only allows {targetLanguage}; bilingual mode only allows {languageA} and {languageB}.
+    /// </summary>
+    public static bool IsTemplateValid(string? template, bool bilingual, out string? invalidToken)
+    {
+        invalidToken = null;
+        if (string.IsNullOrEmpty(template))
+        {
+            return true;
+        }
+
+        foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(template, @"\{[A-Za-z_][A-Za-z0-9_]*\}"))
+        {
+            var token = match.Value;
+            var allowed = bilingual
+                ? string.Equals(token, "{languageA}", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(token, "{languageB}", StringComparison.OrdinalIgnoreCase)
+                : string.Equals(token, "{targetLanguage}", StringComparison.OrdinalIgnoreCase);
+            if (!allowed)
+            {
+                invalidToken = token;
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static string Build(
         string? template,
         string targetLanguage,
         string? languageA = null,
-        string? languageB = null,
-        string? sourceLanguage = null)
+        string? languageB = null)
     {
         var text = string.IsNullOrWhiteSpace(template) ? AppConfig.DefaultPromptTemplate : template;
-        var source = string.IsNullOrWhiteSpace(sourceLanguage)
-            ? "the automatically detected source language"
-            : GetLanguageName(sourceLanguage);
         return text
             .Replace("{targetLanguage}", GetLanguageName(targetLanguage), StringComparison.OrdinalIgnoreCase)
-            .Replace("{sourceLanguage}", source, StringComparison.OrdinalIgnoreCase)
             .Replace("{languageA}", string.IsNullOrWhiteSpace(languageA) ? "" : GetLanguageName(languageA), StringComparison.OrdinalIgnoreCase)
             .Replace("{languageB}", string.IsNullOrWhiteSpace(languageB) ? "" : GetLanguageName(languageB), StringComparison.OrdinalIgnoreCase);
     }
