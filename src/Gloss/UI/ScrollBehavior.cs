@@ -74,14 +74,60 @@ public static class ScrollBehavior
 
     private static void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (sender is not ScrollViewer viewer || viewer.ScrollableHeight <= 0)
+        if (sender is not ScrollViewer viewer || e.Delta == 0)
+        {
+            return;
+        }
+
+        // Scroll an inner scrollable region under the cursor (e.g. a multiline TextBox) before the page.
+        var inner = FindInnerScrollable(e.OriginalSource as DependencyObject, viewer);
+        if (inner != null)
+        {
+            e.Handled = true;
+            ScrollViewerByWheel(inner, e.Delta);
+            return;
+        }
+
+        if (viewer.ScrollableHeight <= 0)
         {
             return;
         }
 
         e.Handled = true;
-        var notches = e.Delta / 120.0;
+        ScrollViewerByWheel(viewer, e.Delta);
+    }
+
+    private static void ScrollViewerByWheel(ScrollViewer viewer, int delta)
+    {
+        var notches = delta / 120.0;
+        if (viewer.CanContentScroll)
+        {
+            var lines = SystemParameters.WheelScrollLines;
+            var step = lines > 0 ? lines : Math.Max(1, viewer.ViewportHeight - 1);
+            var target = Math.Clamp(viewer.VerticalOffset - notches * step, 0, viewer.ScrollableHeight);
+            viewer.ScrollToVerticalOffset(target);
+            return;
+        }
+
         ScrollBy(viewer, -notches * GetStep(viewer));
+    }
+
+    private static ScrollViewer? FindInnerScrollable(DependencyObject? source, ScrollViewer boundary)
+    {
+        var current = source;
+        while (current != null && !ReferenceEquals(current, boundary))
+        {
+            if (current is ScrollViewer { ScrollableHeight: > 0 } inner)
+            {
+                return inner;
+            }
+
+            current = current is Visual
+                ? VisualTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     private static void OnAnimatedOffsetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
