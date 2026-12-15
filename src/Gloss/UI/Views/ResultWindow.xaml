@@ -24,8 +24,8 @@
     </Window.Resources>
 
     <Border x:Name="RootGrid" Background="{DynamicResource AppBgBrush}" BorderBrush="{DynamicResource LineBrush}"
-            BorderThickness="1" CornerRadius="16" ui:RoundedClip.Radius="15">
-        <Grid>
+            BorderThickness="1" CornerRadius="16">
+        <Grid ui:RoundedClip.Radius="15">
             <Border Height="120" VerticalAlignment="Top" Background="{DynamicResource TopGlowBrush}" IsHitTestVisible="False" />
             <Grid>
                 <Grid.RowDefinitions>
