@@ -14,6 +14,7 @@ namespace Gloss.UI.Views;
 public partial class InputWindow : Window
 {
     private readonly InputViewModel _viewModel;
+    private bool _isComposing;
     private bool _wasActive;
     private bool _allowClose;
     private int _motionVersion;
@@ -23,6 +24,15 @@ public partial class InputWindow : Window
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+
+        InputBox.TextChanged += (_, _) => OnInputTextChanged();
+        InputBox.LostKeyboardFocus += (_, _) =>
+        {
+            _isComposing = false;
+            UpdatePlaceholder();
+        };
+        TextCompositionManager.AddPreviewTextInputStartHandler(InputBox, OnCompositionStart);
+        TextCompositionManager.AddPreviewTextInputUpdateHandler(InputBox, OnCompositionUpdate);
 
         SourceInitialized += (_, _) => ThemeManager.ApplyWindowChrome(this);
         Activated += (_, _) => _wasActive = true;
@@ -140,6 +150,32 @@ public partial class InputWindow : Window
             HideImmediate();
             Submit();
         }
+    }
+
+    private void OnInputTextChanged()
+    {
+        _isComposing = false;
+        UpdatePlaceholder();
+    }
+
+    private void OnCompositionStart(object sender, TextCompositionEventArgs e)
+    {
+        _isComposing = true;
+        UpdatePlaceholder();
+    }
+
+    private void OnCompositionUpdate(object sender, TextCompositionEventArgs e)
+    {
+        _isComposing = !string.IsNullOrEmpty(e.TextComposition?.CompositionText);
+        UpdatePlaceholder();
+    }
+
+    // Hide the overlay while the IME holds uncommitted composition text, which leaves TextBox.Text empty.
+    private void UpdatePlaceholder()
+    {
+        InputPlaceholder.Visibility = string.IsNullOrEmpty(InputBox.Text) && !_isComposing
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void InputBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)

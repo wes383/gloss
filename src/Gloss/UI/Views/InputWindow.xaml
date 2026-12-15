@@ -90,24 +90,14 @@
                              VerticalContentAlignment="Top"
                              PreviewKeyDown="InputBox_PreviewKeyDown"
                              PreviewMouseWheel="InputBox_PreviewMouseWheel" />
-                    <TextBlock Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
+                    <TextBlock x:Name="InputPlaceholder"
+                               Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
                                FontSize="14"
                                Margin="13,9,13,0"
                                Foreground="{DynamicResource TextTertiaryBrush}"
                                IsHitTestVisible="False"
                                TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Top">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding Text}" Value="">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                               VerticalAlignment="Top" />
                 </Grid>
 
                 <!-- Footer -->
