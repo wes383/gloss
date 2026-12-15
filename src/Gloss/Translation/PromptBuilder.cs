@@ -88,13 +88,22 @@ public static class PromptBuilder
         return sourceIsB ? a : b;
     }
 
-    public static string Build(string? template, string targetLanguage)
+    public static string Build(
+        string? template,
+        string targetLanguage,
+        string? languageA = null,
+        string? languageB = null,
+        string? sourceLanguage = null)
     {
         var text = string.IsNullOrWhiteSpace(template) ? AppConfig.DefaultPromptTemplate : template;
-        var name = GetLanguageName(targetLanguage);
+        var source = string.IsNullOrWhiteSpace(sourceLanguage)
+            ? "the automatically detected source language"
+            : GetLanguageName(sourceLanguage);
         return text
-            .Replace("{targetLanguage}", name, StringComparison.OrdinalIgnoreCase)
-            .Replace("{sourceLanguage}", "the automatically detected source language", StringComparison.OrdinalIgnoreCase);
+            .Replace("{targetLanguage}", GetLanguageName(targetLanguage), StringComparison.OrdinalIgnoreCase)
+            .Replace("{sourceLanguage}", source, StringComparison.OrdinalIgnoreCase)
+            .Replace("{languageA}", string.IsNullOrWhiteSpace(languageA) ? "" : GetLanguageName(languageA), StringComparison.OrdinalIgnoreCase)
+            .Replace("{languageB}", string.IsNullOrWhiteSpace(languageB) ? "" : GetLanguageName(languageB), StringComparison.OrdinalIgnoreCase);
     }
 
     // Heuristic detector: script counts for non-Latin languages, diacritics and function words for Latin ones.

@@ -15,6 +15,9 @@ public sealed class AppConfig
     public const string DefaultPromptTemplate =
         "You are a professional translation engine. Translate the user's text into {targetLanguage}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
 
+    public const string DefaultBilingualPromptTemplate =
+        "You are a professional translation engine for text between {languageA} and {languageB}. Detect the source language and translate the user's text into {targetLanguage}. Output only the translation with no explanations. Preserve the source's line breaks, lists, and code blocks; keep code, proper nouns, and brand names unchanged.";
+
     public int Version { get; set; } = 1;
 
     /// <summary>Empty string means the user has not chosen a model provider yet (no preset provider).</summary>
@@ -34,6 +37,7 @@ public sealed class AppConfig
     public string BilingualLanguageB { get; set; } = "en";
     public HotkeyConfig Hotkey { get; set; } = new();
     public string PromptTemplate { get; set; } = DefaultPromptTemplate;
+    public string BilingualPromptTemplate { get; set; } = DefaultBilingualPromptTemplate;
     public int MaxTextLength { get; set; } = 4000;
     public bool CloseOnDeactivate { get; set; } = true;
     public bool CacheEnabled { get; set; } = true;
@@ -82,6 +86,7 @@ public sealed class AppConfig
                 Key = Hotkey.Key,
             },
             PromptTemplate = PromptTemplate,
+            BilingualPromptTemplate = BilingualPromptTemplate,
             MaxTextLength = MaxTextLength,
             CloseOnDeactivate = CloseOnDeactivate,
             CacheEnabled = CacheEnabled,

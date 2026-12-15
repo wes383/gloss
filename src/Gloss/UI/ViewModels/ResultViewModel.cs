@@ -200,7 +200,8 @@ public partial class ResultViewModel : ObservableObject
         SetStatus("Status_Translating");
         OnPropertyChanged(nameof(ShowRegenerate));
 
-        var key = TranslationCache.BuildKey(config.Model, targetLanguage, config.PromptTemplate, _lastText);
+        var systemPrompt = BuildSystemPrompt(config, targetLanguage);
+        var key = TranslationCache.BuildKey(config.Model, targetLanguage, systemPrompt, _lastText);
         if (config.CacheEnabled && cache.TryGet(key, out var cached) && !string.IsNullOrEmpty(cached))
         {
             TranslatedText = cached;
@@ -212,7 +213,7 @@ public partial class ResultViewModel : ObservableObject
         _flushTimer.Start();
         try
         {
-            await foreach (var chunk in provider.StreamAsync(_lastText, targetLanguage, config.PromptTemplate, ct))
+            await foreach (var chunk in provider.StreamAsync(_lastText, targetLanguage, systemPrompt, ct))
             {
                 if (ct.IsCancellationRequested)
                 {
@@ -361,6 +362,32 @@ public partial class ResultViewModel : ObservableObject
     private void ToggleOriginal()
     {
         IsOriginalExpanded = !IsOriginalExpanded;
+    }
+
+    private static string BuildSystemPrompt(AppConfig config, string targetLanguage)
+    {
+        if (!config.BilingualEnabled)
+        {
+            return PromptBuilder.Build(config.PromptTemplate, targetLanguage);
+        }
+
+        // The caller already resolved the target to the opposite side of the pair.
+        var a = config.BilingualLanguageA;
+        var b = config.BilingualLanguageB;
+        string? source = null;
+        if (string.Equals(targetLanguage, a, StringComparison.OrdinalIgnoreCase))
+        {
+            source = b;
+        }
+        else if (string.Equals(targetLanguage, b, StringComparison.OrdinalIgnoreCase))
+        {
+            source = a;
+        }
+
+        var template = string.IsNullOrWhiteSpace(config.BilingualPromptTemplate)
+            ? AppConfig.DefaultBilingualPromptTemplate
+            : config.BilingualPromptTemplate;
+        return PromptBuilder.Build(template, targetLanguage, a, b, source);
     }
 
     private void Flush()

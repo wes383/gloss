@@ -62,10 +62,10 @@ public sealed class OpenAiCompatibleProvider : ITranslationProvider
     public async IAsyncEnumerable<string> StreamAsync(
         string text,
         string targetLanguage,
-        string promptTemplate,
+        string systemPrompt,
         [EnumeratorCancellation] CancellationToken ct = default)
     {
-        var prompt = PromptBuilder.Build(promptTemplate, targetLanguage);
+        var prompt = systemPrompt;
         var payload = new ChatRequest
         {
             Model = _model,

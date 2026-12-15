@@ -89,6 +89,9 @@ public partial class SettingsViewModel : ObservableObject
     private string _promptTemplate = AppConfig.DefaultPromptTemplate;
 
     [ObservableProperty]
+    private string _bilingualPromptTemplate = AppConfig.DefaultBilingualPromptTemplate;
+
+    [ObservableProperty]
     private string _maxTextLengthText = "4000";
 
     [ObservableProperty]
@@ -179,7 +182,11 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnTargetLanguageChanged(string value) => ApplySetting(c => c.TargetLanguage = value);
 
-    partial void OnBilingualEnabledChanged(bool value) => ApplySetting(c => c.BilingualEnabled = value);
+    partial void OnBilingualEnabledChanged(bool value)
+    {
+        ApplySetting(c => c.BilingualEnabled = value);
+        OnPropertyChanged(nameof(ActivePromptTemplate));
+    }
 
     partial void OnBilingualLanguageAChanged(string value) => ApplySetting(c => c.BilingualLanguageA = value);
 
@@ -187,8 +194,37 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnCacheEnabledChanged(bool value) => ApplySetting(c => c.CacheEnabled = value);
 
-    partial void OnPromptTemplateChanged(string value) => ApplySetting(c =>
-        c.PromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultPromptTemplate : value);
+    partial void OnPromptTemplateChanged(string value)
+    {
+        ApplySetting(c => c.PromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultPromptTemplate : value);
+        OnPropertyChanged(nameof(ActivePromptTemplate));
+    }
+
+    partial void OnBilingualPromptTemplateChanged(string value)
+    {
+        ApplySetting(c => c.BilingualPromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultBilingualPromptTemplate : value);
+        OnPropertyChanged(nameof(ActivePromptTemplate));
+    }
+
+    /// <summary>The prompt template edited on the translate page, switched by bilingual mode.</summary>
+    public string ActivePromptTemplate
+    {
+        get => BilingualEnabled ? BilingualPromptTemplate : PromptTemplate;
+        set
+        {
+            if (BilingualEnabled)
+            {
+                if (BilingualPromptTemplate != value)
+                {
+                    BilingualPromptTemplate = value;
+                }
+            }
+            else if (PromptTemplate != value)
+            {
+                PromptTemplate = value;
+            }
+        }
+    }
 
     partial void OnMaxTextLengthTextChanged(string value)
     {
@@ -221,6 +257,7 @@ public partial class SettingsViewModel : ObservableObject
             BilingualLanguageA = string.IsNullOrWhiteSpace(config.BilingualLanguageA) ? "zh-CN" : config.BilingualLanguageA;
             BilingualLanguageB = string.IsNullOrWhiteSpace(config.BilingualLanguageB) ? "en" : config.BilingualLanguageB;
             PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate) ? AppConfig.DefaultPromptTemplate : config.PromptTemplate;
+            BilingualPromptTemplate = string.IsNullOrWhiteSpace(config.BilingualPromptTemplate) ? AppConfig.DefaultBilingualPromptTemplate : config.BilingualPromptTemplate;
             MaxTextLengthText = config.MaxTextLength.ToString();
             CloseOnDeactivate = config.CloseOnDeactivate;
             CacheEnabled = config.CacheEnabled;
@@ -348,6 +385,7 @@ public partial class SettingsViewModel : ObservableObject
         config.BilingualLanguageA = BilingualLanguageA;
         config.BilingualLanguageB = BilingualLanguageB;
         config.PromptTemplate = string.IsNullOrWhiteSpace(PromptTemplate) ? AppConfig.DefaultPromptTemplate : PromptTemplate;
+        config.BilingualPromptTemplate = string.IsNullOrWhiteSpace(BilingualPromptTemplate) ? AppConfig.DefaultBilingualPromptTemplate : BilingualPromptTemplate;
         config.MaxTextLength = maxLength;
         config.CloseOnDeactivate = CloseOnDeactivate;
         config.CacheEnabled = CacheEnabled;
@@ -427,7 +465,9 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void ResetPrompt()
     {
-        PromptTemplate = AppConfig.DefaultPromptTemplate;
+        ActivePromptTemplate = BilingualEnabled
+            ? AppConfig.DefaultBilingualPromptTemplate
+            : AppConfig.DefaultPromptTemplate;
     }
 
     [RelayCommand]

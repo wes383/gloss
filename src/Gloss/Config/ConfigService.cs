@@ -75,6 +75,9 @@ public sealed class ConfigService
         config.PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate)
             ? AppConfig.DefaultPromptTemplate
             : config.PromptTemplate;
+        config.BilingualPromptTemplate = string.IsNullOrWhiteSpace(config.BilingualPromptTemplate)
+            ? AppConfig.DefaultBilingualPromptTemplate
+            : config.BilingualPromptTemplate;
         if (config.MaxTextLength < 100)
         {
             config.MaxTextLength = 4000;
