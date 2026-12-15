@@ -19,7 +19,11 @@ public partial class SettingsViewModel : ObservableObject
     private readonly TranslationCache _cache;
     private HotkeyGesture _gesture = HotkeyGesture.Default;
     private bool _hotkeyPromptActive;
-    private AppConfig? _loaded;
+    private bool _loading;
+    private AppConfig? _current;
+
+    /// <summary>Applies and persists a configuration; returns false when the hotkey cannot be registered.</summary>
+    public Func<AppConfig, bool>? ApplyHandler { get; set; }
 
     public IReadOnlyList<OptionItem> ProviderOptions { get; private set; } = Array.Empty<OptionItem>();
 
@@ -136,30 +140,69 @@ public partial class SettingsViewModel : ObservableObject
 
     partial void OnIsTestingChanged(bool value) => OnPropertyChanged(nameof(CanTest));
 
+    partial void OnAutoStartChanged(bool value) => ApplySetting(c => c.AutoStart = value);
+
+    partial void OnCloseOnDeactivateChanged(bool value) => ApplySetting(c => c.CloseOnDeactivate = value);
+
+    partial void OnThemeChanged(string value) => ApplySetting(c => c.Theme = value);
+
+    partial void OnUiLanguageChanged(string value) => ApplySetting(c => c.UiLanguage = Loc.Normalize(value));
+
+    partial void OnTargetLanguageChanged(string value) => ApplySetting(c => c.TargetLanguage = value);
+
+    partial void OnCacheEnabledChanged(bool value) => ApplySetting(c => c.CacheEnabled = value);
+
+    partial void OnPromptTemplateChanged(string value) => ApplySetting(c =>
+        c.PromptTemplate = string.IsNullOrWhiteSpace(value) ? AppConfig.DefaultPromptTemplate : value);
+
+    partial void OnMaxTextLengthTextChanged(string value)
+    {
+        if (_loading || _current == null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(value.Trim(), out var maxLength) || maxLength < 100 || maxLength > 50000)
+        {
+            SetValidationError(Loc.Get("Validation_MaxLengthInvalid"));
+            return;
+        }
+
+        ApplySetting(c => c.MaxTextLength = maxLength);
+    }
+
     public void Load(AppConfig config)
     {
-        _loaded = config.Clone();
-        SelectedProvider = config.Provider ?? "";
-        BaseUrl = config.BaseUrl ?? "";
-        Model = config.Model ?? "";
-        ApiKey = config.ApiKey ?? "";
-        TargetLanguage = string.IsNullOrWhiteSpace(config.TargetLanguage) ? "zh-CN" : config.TargetLanguage;
-        PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate) ? AppConfig.DefaultPromptTemplate : config.PromptTemplate;
-        MaxTextLengthText = config.MaxTextLength.ToString();
-        CloseOnDeactivate = config.CloseOnDeactivate;
-        CacheEnabled = config.CacheEnabled;
-        AutoStart = config.AutoStart;
-        Theme = config.Theme;
-        UiLanguage = Loc.Normalize(config.UiLanguage);
+        _loading = true;
+        try
+        {
+            _current = config.Clone();
+            SelectedProvider = config.Provider ?? "";
+            BaseUrl = config.BaseUrl ?? "";
+            Model = config.Model ?? "";
+            ApiKey = config.ApiKey ?? "";
+            TargetLanguage = string.IsNullOrWhiteSpace(config.TargetLanguage) ? "zh-CN" : config.TargetLanguage;
+            PromptTemplate = string.IsNullOrWhiteSpace(config.PromptTemplate) ? AppConfig.DefaultPromptTemplate : config.PromptTemplate;
+            MaxTextLengthText = config.MaxTextLength.ToString();
+            CloseOnDeactivate = config.CloseOnDeactivate;
+            CacheEnabled = config.CacheEnabled;
+            AutoStart = config.AutoStart;
+            Theme = config.Theme;
+            UiLanguage = Loc.Normalize(config.UiLanguage);
 
-        _gesture = HotkeyGesture.TryParse(config.Hotkey, out var gesture) ? gesture : HotkeyGesture.Default;
-        _hotkeyPromptActive = false;
-        HotkeyDisplay = _gesture.DisplayText;
+            _gesture = HotkeyGesture.TryParse(config.Hotkey, out var gesture) ? gesture : HotkeyGesture.Default;
+            _hotkeyPromptActive = false;
+            HotkeyDisplay = _gesture.DisplayText;
 
-        ValidationMessage = "";
-        HasValidationError = false;
-        ClearTestStatus();
-        RefreshLocalizedOptions();
+            ValidationMessage = "";
+            HasValidationError = false;
+            ClearTestStatus();
+            RefreshLocalizedOptions();
+        }
+        finally
+        {
+            _loading = false;
+        }
     }
 
     public void BeginHotkeyRecording()
@@ -185,15 +228,34 @@ public partial class SettingsViewModel : ObservableObject
 
     public void SetHotkey(HotkeyGesture gesture)
     {
-        _gesture = gesture;
         _hotkeyPromptActive = false;
+        var handler = ApplyHandler;
+        if (_current == null || handler == null)
+        {
+            _gesture = gesture;
+            HotkeyDisplay = gesture.DisplayText;
+            ClearValidationError();
+            return;
+        }
+
+        var config = _current.Clone();
+        config.Hotkey = gesture.ToConfig();
+        if (!handler(config))
+        {
+            HotkeyDisplay = _gesture.DisplayText;
+            SetValidationError(Loc.Get("Validation_HotkeyFailed"));
+            return;
+        }
+
+        _current = config;
+        _gesture = gesture;
         HotkeyDisplay = gesture.DisplayText;
         ClearValidationError();
     }
 
     public bool TryBuildConfig(out AppConfig config, out string error)
     {
-        config = (_loaded ?? new AppConfig()).Clone();
+        config = (_current ?? new AppConfig()).Clone();
         error = "";
 
         if (string.IsNullOrWhiteSpace(SelectedProvider))
@@ -252,6 +314,30 @@ public partial class SettingsViewModel : ObservableObject
         config.Theme = Theme;
         config.UiLanguage = Loc.Normalize(UiLanguage);
         config.Hotkey = _gesture.ToConfig();
+        return true;
+    }
+
+    /// <summary>Validates and applies the connection fields edited in the model panel.</summary>
+    public bool SaveModel()
+    {
+        if (!TryBuildConfig(out var config, out var error))
+        {
+            SetValidationError(error);
+            return false;
+        }
+
+        var handler = ApplyHandler;
+        if (handler != null && !handler(config))
+        {
+            SetValidationError(Loc.Get("Validation_HotkeyFailed"));
+            return false;
+        }
+
+        _current = config;
+        ClearValidationError();
+        ClearTestStatus();
+        TestOk = true;
+        TestStatus = Loc.Get("Model_SaveOk");
         return true;
     }
 
@@ -332,6 +418,23 @@ public partial class SettingsViewModel : ObservableObject
     {
         _cache.Clear();
         CacheInfo = Loc.Get("Translate_CacheCleared");
+    }
+
+    private void ApplySetting(Action<AppConfig> mutate)
+    {
+        if (_loading || _current == null)
+        {
+            return;
+        }
+
+        var handler = ApplyHandler;
+        var config = _current.Clone();
+        mutate(config);
+        if (handler == null || handler(config))
+        {
+            _current = config;
+            ClearValidationError();
+        }
     }
 
     private void OnLanguageChanged()

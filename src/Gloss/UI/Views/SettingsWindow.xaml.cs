@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Input;
 using Gloss.Config;
 using Gloss.Interop;
-using Gloss.Localization;
 using Gloss.Services;
 using Gloss.UI.ViewModels;
 
@@ -23,6 +22,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _viewModel.ApplyHandler = config => SaveHandler?.Invoke(config) ?? true;
         DataContext = viewModel;
         SourceInitialized += (_, _) => ThemeManager.ApplyWindowChrome(this);
         Closing += (_, e) =>
@@ -169,24 +169,10 @@ public partial class SettingsWindow : Window
         await _viewModel.TestConnectionAsync();
     }
 
-    private void Save_Click(object sender, RoutedEventArgs e)
+    private void SaveModel_Click(object sender, RoutedEventArgs e)
     {
         _viewModel.ApiKey = ApiKeyBox.Password;
-        if (!_viewModel.TryBuildConfig(out var config, out var error))
-        {
-            _viewModel.SetValidationError(error);
-            return;
-        }
-
-        var handler = SaveHandler;
-        if (handler != null && !handler(config))
-        {
-            _viewModel.SetValidationError(Loc.Get("Validation_HotkeyFailed"));
-            return;
-        }
-
-        _viewModel.ClearValidationError();
-        HideAnimated();
+        _viewModel.SaveModel();
     }
 
     private void HotkeyBox_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

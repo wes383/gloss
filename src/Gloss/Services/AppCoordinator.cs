@@ -124,10 +124,23 @@ public sealed class AppCoordinator : IDisposable
             LogService.Error("Failed to save configuration", ex);
         }
 
+        var previous = _config;
         _config = newConfig;
-        Loc.SetLanguage(_config.UiLanguage);
-        ThemeManager.Apply(_config.Theme);
-        AutoStartService.Apply(_config.AutoStart);
+        if (!string.Equals(previous.UiLanguage, newConfig.UiLanguage, StringComparison.Ordinal))
+        {
+            Loc.SetLanguage(_config.UiLanguage);
+        }
+
+        if (!string.Equals(previous.Theme, newConfig.Theme, StringComparison.Ordinal))
+        {
+            ThemeManager.Apply(_config.Theme);
+        }
+
+        if (previous.AutoStart != newConfig.AutoStart)
+        {
+            AutoStartService.Apply(_config.AutoStart);
+        }
+
         LogService.Info("Configuration applied.");
         return true;
     }

@@ -227,8 +227,10 @@
                                             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                                 <Button Content="{Binding [Model_TestButton], Source={x:Static loc:Loc.Instance}}"
                                                         Style="{StaticResource SecondaryButton}" Click="Test_Click" IsEnabled="{Binding CanTest}" />
+                                                <Button Content="{Binding [Common_Save], Source={x:Static loc:Loc.Instance}}"
+                                                        Style="{StaticResource PrimaryButton}" Click="SaveModel_Click" Margin="8,0,0,0" />
                                                 <TextBlock Text="{Binding TestStatus}" Style="{StaticResource TestStatusText}"
-                                                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="290" />
+                                                           Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="210" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -325,15 +327,12 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding ValidationMessage}" Foreground="{DynamicResource DangerBrush}" FontSize="12"
                                    VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
                                    Visibility="{Binding HasValidationError, Converter={StaticResource BoolToVis}}" />
-                        <Button Grid.Column="1" Content="{Binding [Common_Cancel], Source={x:Static loc:Loc.Instance}}"
-                                Style="{StaticResource SecondaryButton}" MinWidth="78" Margin="0,0,9,0" Click="Cancel_Click" />
-                        <Button Grid.Column="2" Content="{Binding [Common_Save], Source={x:Static loc:Loc.Instance}}"
-                                Style="{StaticResource PrimaryButton}" MinWidth="78" Click="Save_Click" />
+                        <Button Grid.Column="1" Content="{Binding [Common_Close], Source={x:Static loc:Loc.Instance}}"
+                                Style="{StaticResource SecondaryButton}" MinWidth="78" Click="Cancel_Click" />
                     </Grid>
                 </Border>
             </Grid>
