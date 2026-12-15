@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -246,5 +247,208 @@ public partial class ResultWindow : Window
                 // DragMove can throw if the button was released already.
             }
         }
+    }
+
+    private enum WordKind
+    {
+        Word,
+        Cjk,
+        Space,
+        Symbol,
+    }
+
+    // WPF plain TextBox has no triple-click paragraph selection, and the window root's drag handler
+    // can absorb multi-clicks; implement both explicitly on the read-only result text.
+    private void TranslatedBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not TextBox box || e.ChangedButton != MouseButton.Left)
+        {
+            return;
+        }
+
+        if (e.ClickCount == 2)
+        {
+            if (SelectWordAt(box, e.GetPosition(box)))
+            {
+                e.Handled = true;
+            }
+        }
+        else if (e.ClickCount == 3)
+        {
+            if (SelectParagraphAt(box, e.GetPosition(box)))
+            {
+                e.Handled = true;
+            }
+        }
+    }
+
+    private static bool SelectWordAt(TextBox box, Point point)
+    {
+        var text = box.Text;
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var index = box.GetCharacterIndexFromPoint(point, true);
+        if (index < 0 || index >= text.Length || text[index] is '\r' or '\n')
+        {
+            return false;
+        }
+
+        index = AlignToCodePoint(text, index);
+        var kind = Classify(text, index);
+        if (kind == WordKind.Symbol && IsApostropheBetweenWords(text, index))
+        {
+            kind = WordKind.Word;
+        }
+
+        var start = index;
+        var end = StepForward(text, index);
+        while (start > 0)
+        {
+            var previous = StepBack(text, start);
+            if (!BelongsToKind(text, previous, kind))
+            {
+                break;
+            }
+
+            start = previous;
+        }
+
+        while (end < text.Length)
+        {
+            var next = AlignToCodePoint(text, end);
+            if (!BelongsToKind(text, next, kind))
+            {
+                break;
+            }
+
+            end = StepForward(text, next);
+        }
+
+        box.Focus();
+        box.Select(start, end - start);
+        return true;
+    }
+
+    private static bool SelectParagraphAt(TextBox box, Point point)
+    {
+        var text = box.Text;
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var index = box.GetCharacterIndexFromPoint(point, true);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        index = Math.Min(index, text.Length - 1);
+        var start = index;
+        while (start > 0 && text[start - 1] != '\n' && text[start - 1] != '\r')
+        {
+            start--;
+        }
+
+        var end = index;
+        while (end < text.Length && text[end] != '\n' && text[end] != '\r')
+        {
+            end++;
+        }
+
+        if (start == end)
+        {
+            return false;
+        }
+
+        box.Focus();
+        box.Select(start, end - start);
+        return true;
+    }
+
+    private static bool BelongsToKind(string text, int index, WordKind kind)
+    {
+        var candidate = Classify(text, index);
+        if (candidate == kind)
+        {
+            // Do not let a double-click on a space swallow line breaks and indentation.
+            return kind != WordKind.Space || text[index] is not ('\r' or '\n');
+        }
+
+        return kind == WordKind.Word && IsApostropheBetweenWords(text, index);
+    }
+
+    private static int CodePointAt(string text, int index)
+    {
+        return index + 1 < text.Length && char.IsSurrogatePair(text[index], text[index + 1])
+            ? char.ConvertToUtf32(text[index], text[index + 1])
+            : text[index];
+    }
+
+    private static bool IsApostropheBetweenWords(string text, int index)
+    {
+        var codePoint = CodePointAt(text, index);
+        if (codePoint != '\'' && codePoint != 0x2019)
+        {
+            return false;
+        }
+
+        if (index == 0)
+        {
+            return false;
+        }
+
+        var previous = StepBack(text, index);
+        var next = StepForward(text, index);
+        return next < text.Length
+            && Classify(text, previous) == WordKind.Word
+            && Classify(text, AlignToCodePoint(text, next)) == WordKind.Word;
+    }
+
+    private static WordKind Classify(string text, int index)
+    {
+        var codePoint = CodePointAt(text, index);
+        if (IsCjk(codePoint))
+        {
+            return WordKind.Cjk;
+        }
+
+        if (char.IsWhiteSpace(text, index))
+        {
+            return WordKind.Space;
+        }
+
+        return char.IsLetterOrDigit(text, index) || codePoint == '_' ? WordKind.Word : WordKind.Symbol;
+    }
+
+    private static bool IsCjk(int codePoint) => codePoint switch
+    {
+        >= 0x3040 and <= 0x30FF => true,    // Hiragana and katakana
+        >= 0x3400 and <= 0x4DBF => true,    // CJK Extension A
+        >= 0x4E00 and <= 0x9FFF => true,    // CJK Unified Ideographs
+        >= 0xAC00 and <= 0xD7AF => true,    // Hangul syllables
+        >= 0xF900 and <= 0xFAFF => true,    // CJK Compatibility Ideographs
+        >= 0x20000 and <= 0x2FA1F => true,  // CJK Extensions B-F and compatibility supplement
+        _ => codePoint == 0x3005,           // Ideographic iteration mark (々)
+    };
+
+    private static int AlignToCodePoint(string text, int index)
+    {
+        return index > 0 && char.IsLowSurrogate(text[index]) && char.IsHighSurrogate(text[index - 1])
+            ? index - 1
+            : index;
+    }
+
+    private static int StepBack(string text, int index)
+    {
+        return index >= 2 && char.IsSurrogatePair(text[index - 2], text[index - 1]) ? index - 2 : index - 1;
+    }
+
+    private static int StepForward(string text, int index)
+    {
+        return index + 1 < text.Length && char.IsSurrogatePair(text[index], text[index + 1]) ? index + 2 : index + 1;
     }
 }

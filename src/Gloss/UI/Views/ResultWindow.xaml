@@ -161,7 +161,8 @@
                                  FontSize="14"
                                  MinHeight="0"
                                  VerticalScrollBarVisibility="Disabled"
-                                 HorizontalScrollBarVisibility="Disabled" />
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 PreviewMouseLeftButtonDown="TranslatedBox_PreviewMouseLeftButtonDown" />
                     </ScrollViewer>
                 </StackPanel>
 
