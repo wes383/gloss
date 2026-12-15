@@ -46,10 +46,11 @@ public partial class SettingsWindow : Window
 
     public void ShowSettings()
     {
-        var animate = !IsVisible;
+        var animate = !IsVisible || Opacity < 1;
+        var version = ++_motionVersion;
         if (animate)
         {
-            Motion.PrepareEnter(RootGrid);
+            Motion.PrepareWindowEnter(this, RootGrid);
         }
 
         ForegroundHelper.CenterOnCursorScreen(this, Width, Height);
@@ -64,8 +65,7 @@ public partial class SettingsWindow : Window
 
         if (animate)
         {
-            _motionVersion++;
-            Motion.PlayEnter(RootGrid);
+            Motion.RevealWindow(this, RootGrid, () => version == _motionVersion && IsVisible);
         }
     }
 

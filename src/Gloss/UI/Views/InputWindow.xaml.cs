@@ -68,11 +68,17 @@ public partial class InputWindow : Window
         _viewModel.Reset(config.TargetLanguage, config.BilingualEnabled, config.BilingualLanguageA, config.BilingualLanguageB);
         _wasActive = false;
         _ignoreDeactivateUntil = Environment.TickCount64 + 350;
-        _motionVersion++;
+        var animate = !IsVisible || Opacity < 1;
+        var version = ++_motionVersion;
 
-        // Pre-position with an estimated height, then refine once layout has real dimensions.
-        ForegroundHelper.CenterOnCursorScreen(this, Width, 196);
-        Motion.PrepareEnter(RootGrid);
+        if (animate)
+        {
+            // Measure first so the centered position does not shift after the window is shown.
+            Motion.PrepareWindowEnter(this, RootGrid);
+            RootGrid.Measure(new Size(Width, double.PositiveInfinity));
+            ForegroundHelper.CenterOnCursorScreen(this, Width, RootGrid.DesiredSize.Height);
+        }
+
         if (!IsVisible)
         {
             Show();
@@ -81,7 +87,11 @@ public partial class InputWindow : Window
         UpdateLayout();
         ForegroundHelper.CenterOnCursorScreen(this, ActualWidth, ActualHeight);
         ForegroundHelper.ForceForeground(this);
-        Motion.PlayEnter(RootGrid);
+
+        if (animate)
+        {
+            Motion.RevealWindow(this, RootGrid, () => version == _motionVersion && IsVisible);
+        }
 
         Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
         {

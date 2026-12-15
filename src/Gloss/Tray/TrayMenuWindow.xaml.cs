@@ -19,6 +19,7 @@ public partial class TrayMenuWindow : Window
     private NativeMethods.LowLevelMouseProc? _mouseProc;
     private IntPtr _mouseHook;
     private int _visibilityVersion;
+    private int _motionVersion;
 
     public TrayMenuWindow(Action showInput, Action showSettings, Action exit)
     {
@@ -32,11 +33,18 @@ public partial class TrayMenuWindow : Window
     public void ShowAtCursor()
     {
         _visibilityVersion++;
-        var animate = !IsVisible;
+        var animate = !IsVisible || Opacity < 1;
+        var version = ++_motionVersion;
+
         if (animate)
         {
-            Motion.PrepareEnter(MenuRoot, offsetY: -4, scale: 0.94);
+            Motion.PrepareWindowEnter(this, MenuRoot, offsetY: -4, scale: 0.94);
+            MenuRoot.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         }
+
+        PositionAtCursor(
+            animate ? MenuRoot.DesiredSize.Width : ActualWidth,
+            animate ? MenuRoot.DesiredSize.Height : ActualHeight);
 
         if (!IsVisible)
         {
@@ -44,8 +52,19 @@ public partial class TrayMenuWindow : Window
         }
 
         UpdateLayout();
+        PositionAtCursor(ActualWidth, ActualHeight);
         InstallOutsideClickHook();
+        ForegroundHelper.ForceForeground(this);
 
+        if (animate)
+        {
+            Motion.RevealWindow(this, MenuRoot, () => version == _motionVersion && IsVisible,
+                offsetY: -4, scale: 0.94, durationMs: 180);
+        }
+    }
+
+    private void PositionAtCursor(double widthDip, double heightDip)
+    {
         var position = Forms.Cursor.Position;
         var screen = Forms.Screen.FromPoint(new Drawing.Point(position.X, position.Y));
         var dpi = VisualTreeHelper.GetDpi(this);
@@ -57,29 +76,23 @@ public partial class TrayMenuWindow : Window
 
         var left = position.X / dpi.DpiScaleX - 6;
         var top = position.Y / dpi.DpiScaleY - 6;
-        if (left + ActualWidth > workRight - 4)
+        if (left + widthDip > workRight - 4)
         {
-            left = workRight - ActualWidth - 4;
+            left = workRight - widthDip - 4;
         }
 
-        if (top + ActualHeight > workBottom - 4)
+        if (top + heightDip > workBottom - 4)
         {
-            top = workBottom - ActualHeight - 4;
+            top = workBottom - heightDip - 4;
         }
 
         Left = Math.Max(workLeft + 4, left);
         Top = Math.Max(workTop + 4, top);
-
-        ForegroundHelper.ForceForeground(this);
-
-        if (animate)
-        {
-            Motion.PlayEnter(MenuRoot, offsetY: -4, scale: 0.94, durationMs: 180);
-        }
     }
 
     public void ForceClose()
     {
+        _motionVersion++;
         UninstallOutsideClickHook();
         Motion.Reset(MenuRoot);
         Close();
@@ -88,6 +101,7 @@ public partial class TrayMenuWindow : Window
     private void HideMenu()
     {
         _visibilityVersion++;
+        _motionVersion++;
         UninstallOutsideClickHook();
         Motion.Reset(MenuRoot);
         Hide();

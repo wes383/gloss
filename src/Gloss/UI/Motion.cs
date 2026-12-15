@@ -30,6 +30,41 @@ public static class Motion
         translate.Y = offsetY;
     }
 
+    /// <summary>Prepares a layered window and its root for an animated entrance without flashing stale content.</summary>
+    public static void PrepareWindowEnter(Window window, FrameworkElement root, double offsetY = 10, double scale = 0.985)
+    {
+        window.Opacity = 0;
+        PrepareEnter(root, offsetY, scale);
+    }
+
+    /// <summary>
+    /// Starts the entrance one composition frame after a window is shown, once the transparent first frame
+    /// has replaced any surface retained from the previous show.
+    /// </summary>
+    public static void RevealWindow(
+        Window window,
+        FrameworkElement root,
+        Func<bool> isCurrent,
+        double offsetY = 10,
+        double scale = 0.985,
+        int durationMs = EnterDurationMs)
+    {
+        EventHandler? handler = null;
+        handler = (_, _) =>
+        {
+            CompositionTarget.Rendering -= handler;
+            if (!isCurrent() || !window.IsVisible)
+            {
+                return;
+            }
+
+            window.Opacity = 1;
+            PlayEnter(root, offsetY, scale, durationMs);
+        };
+
+        CompositionTarget.Rendering += handler;
+    }
+
     public static void PlayEnter(FrameworkElement root, double offsetY = 10, double scale = 0.985, int durationMs = EnterDurationMs)
     {
         var (scaleTransform, translate) = EnsureTransform(root);

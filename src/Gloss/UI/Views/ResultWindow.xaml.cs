@@ -65,11 +65,12 @@ public partial class ResultWindow : Window
     public void ShowResult(double? anchorLeft = null, double? anchorTop = null)
     {
         _ignoreDeactivateUntil = Environment.TickCount64 + 350;
-        var animate = !IsVisible;
+        var animate = !IsVisible || Opacity < 1;
+        var version = ++_motionVersion;
         var hasAnchor = anchorLeft.HasValue && anchorTop.HasValue;
         if (animate)
         {
-            Motion.PrepareEnter(RootGrid);
+            Motion.PrepareWindowEnter(this, RootGrid);
         }
 
         if (!IsVisible)
@@ -102,7 +103,7 @@ public partial class ResultWindow : Window
 
         if (animate)
         {
-            Motion.PlayEnter(RootGrid);
+            Motion.RevealWindow(this, RootGrid, () => version == _motionVersion && IsVisible);
         }
 
         LogService.Info($"Result window shown: visible={IsVisible}, active={IsActive}, pos={Left:0},{Top:0}, size={ActualWidth:0}x{ActualHeight:0}.");
