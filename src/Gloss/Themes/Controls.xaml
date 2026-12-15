@@ -730,6 +730,7 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource LinearComboBoxItem}" />
         <Setter Property="Template" Value="{StaticResource LinearComboBoxTemplate}" />
+        <Setter Property="ui:ComboBoxScrollBehavior.WheelScroll" Value="True" />
     </Style>
 
     <!-- ============ ToggleSwitch ============ -->

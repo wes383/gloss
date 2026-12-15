@@ -28,6 +28,33 @@ public static class ScrollBehavior
 
     public static void SetSmoothWheel(DependencyObject obj, bool value) => obj.SetValue(SmoothWheelProperty, value);
 
+    /// <summary>Wheel step in pixels, scaled to roughly a quarter of the viewport.</summary>
+    internal static double GetStep(ScrollViewer viewer) => Math.Max(48.0, viewer.ViewportHeight * 0.26);
+
+    /// <summary>Scrolls by a pixel delta (positive scrolls down) with an eased animation.</summary>
+    internal static void ScrollBy(ScrollViewer viewer, double delta)
+    {
+        if (viewer.ScrollableHeight <= 0 || Math.Abs(delta) < 0.01)
+        {
+            return;
+        }
+
+        var current = viewer.VerticalOffset;
+        var target = Math.Clamp(current + delta, 0, viewer.ScrollableHeight);
+        if (Math.Abs(target - current) < 0.01)
+        {
+            return;
+        }
+
+        // Persist the pre-animation offset as the base value so replacing an in-flight animation never snaps back.
+        viewer.SetCurrentValue(AnimatedOffsetProperty, current);
+        viewer.BeginAnimation(AnimatedOffsetProperty, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(190))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.HoldEnd,
+        });
+    }
+
     private static void OnSmoothWheelChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not ScrollViewer viewer)
@@ -53,19 +80,8 @@ public static class ScrollBehavior
         }
 
         e.Handled = true;
-
-        var step = Math.Max(48.0, viewer.ViewportHeight * 0.26);
         var notches = e.Delta / 120.0;
-        var current = viewer.VerticalOffset;
-        var target = Math.Clamp(current - notches * step, 0, viewer.ScrollableHeight);
-
-        // Persist the pre-animation offset as the base value so replacing an in-flight animation never snaps back.
-        viewer.SetCurrentValue(AnimatedOffsetProperty, current);
-        viewer.BeginAnimation(AnimatedOffsetProperty, new DoubleAnimation(current, target, TimeSpan.FromMilliseconds(190))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
-            FillBehavior = FillBehavior.HoldEnd,
-        });
+        ScrollBy(viewer, -notches * GetStep(viewer));
     }
 
     private static void OnAnimatedOffsetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
