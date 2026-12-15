@@ -158,11 +158,6 @@ public partial class SettingsWindow : Window
         HideAnimated();
     }
 
-    private void Cancel_Click(object sender, RoutedEventArgs e)
-    {
-        HideAnimated();
-    }
-
     private async void Test_Click(object sender, RoutedEventArgs e)
     {
         _viewModel.ApiKey = ApiKeyBox.Password;

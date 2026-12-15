@@ -101,10 +101,7 @@
     </Window.Resources>
 
     <Border x:Name="MenuRoot" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource LineStrongBrush}"
-            BorderThickness="1" CornerRadius="12" Padding="6" Margin="14" MinWidth="196">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.42" Color="#000000" />
-        </Border.Effect>
+            BorderThickness="1" CornerRadius="12" Padding="6" MinWidth="196">
         <StackPanel>
             <Button Style="{StaticResource TrayMenuItem}" Click="Input_Click">
                 <StackPanel Orientation="Horizontal">

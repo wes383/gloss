@@ -48,8 +48,8 @@ public partial class TrayMenuWindow : Window
         var workRight = work.Right / dpi.DpiScaleX;
         var workBottom = work.Bottom / dpi.DpiScaleY;
 
-        var left = position.X / dpi.DpiScaleX - 10;
-        var top = position.Y / dpi.DpiScaleY - 10;
+        var left = position.X / dpi.DpiScaleX - 6;
+        var top = position.Y / dpi.DpiScaleY - 6;
         if (left + ActualWidth > workRight - 4)
         {
             left = workRight - ActualWidth - 4;
