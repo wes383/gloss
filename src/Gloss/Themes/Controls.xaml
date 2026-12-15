@@ -262,11 +262,11 @@
         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" SnapsToDevicePixels="True">
             <Grid>
-                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"
+                <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                               HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
                               VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
                 <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource TextTertiaryBrush}"
-                           Margin="{TemplateBinding Padding}" VerticalAlignment="Top" IsHitTestVisible="False"
+                           Margin="{TemplateBinding Padding}" Padding="2,0,0,0" VerticalAlignment="Top" IsHitTestVisible="False"
                            Visibility="Collapsed" TextTrimming="CharacterEllipsis" />
             </Grid>
         </Border>

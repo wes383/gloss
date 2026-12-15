@@ -56,15 +56,15 @@
                              FontSize="14"
                              MinHeight="104"
                              MaxHeight="168"
-                             Padding="6,4"
+                             Padding="4,3"
                              VerticalScrollBarVisibility="Auto"
                              HorizontalScrollBarVisibility="Disabled"
                              VerticalContentAlignment="Top"
                              PreviewKeyDown="InputBox_PreviewKeyDown" />
-                    <TextBox Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}}"
+                    <TextBox Text="{Binding [Input_Placeholder], Source={x:Static loc:Loc.Instance}, Mode=OneWay}"
                              IsReadOnly="True" Focusable="False" IsHitTestVisible="False"
                              Background="Transparent" BorderBrush="Transparent"
-                             Padding="6,4" FontSize="14"
+                             Padding="4,3" FontSize="14"
                              Foreground="{DynamicResource TextTertiaryBrush}"
                              VerticalContentAlignment="Top">
                         <TextBox.Style>
